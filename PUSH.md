@@ -33,23 +33,9 @@ Firebase-Konsole → **Firestore Database** → oben steht der Standort. Danach 
 | `nam5` (USA, multiregional) | `us-central1` |
 | einzelne Region, z. B. `europe-west3` | genau diese, z. B. `europe-west3` |
 
-## 4. Schlüssel hinterlegen und hochladen (Terminal auf dem Mac, im Ordner Haushalt)
+## 4./5. Alles Weitere: `iOS-aktualisieren.command` doppelklicken
 
-```
-npx firebase-tools login
-npx firebase-tools functions:secrets:set APNS_KEY --data-file ~/Downloads/AuthKey_XXXXXXXXXX.p8
-npx firebase-tools functions:secrets:set APNS_KEY_ID      # Key ID eintippen
-npx firebase-tools functions:secrets:set APNS_TEAM_ID     # Team ID eintippen
-npm run deploy:functions
-```
-
-Beim ersten Deploy fragt Firebase eventuell, ob APIs aktiviert werden sollen: mit **y** bestätigen.
-
-## 5. iOS-App
-
-1. `iOS-aktualisieren.command` doppelklicken. Das Skript installiert das Push-Plugin und ergänzt `AppDelegate.swift`.
-2. **Einmalig in Xcode:** links „App“ → **Signing & Capabilities** → **+ Capability** → **Push Notifications**.
-3. ▶ aufs iPhone. In Fairloop unter Einstellungen → iPhone-App → **Speichern und synchronisieren** und die Mitteilungen erlauben.
+Das Skript holt den neuen Stand, installiert das Push-Plugin, ergänzt `AppDelegate.swift`, trägt die Push-Fähigkeit ins Xcode-Projekt ein, hinterlegt einmalig den Schlüssel (`~/Downloads/AuthKey_7QBY9ZD5TH.p8`) in Firebase und lädt die Cloud Functions hoch, wenn sie sich geändert haben. Beim ersten Mal öffnet sich der Browser für die Firebase-Anmeldung. Danach in Xcode ▶ und in Fairloop unter Einstellungen → iPhone-App „Speichern und synchronisieren“.
 
 ## 6. Firestore-Regeln prüfen
 

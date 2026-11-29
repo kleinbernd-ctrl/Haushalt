@@ -3,3 +3,5 @@ www/
 .DS_Store
 push-einrichten.log
 ios-einrichten.log
+.functions-deployed
+.push-secrets-done

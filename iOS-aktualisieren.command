@@ -22,10 +22,53 @@ if [ -f "$AD" ] && ! grep -q capacitorDidRegisterForRemoteNotifications "$AD"; t
   perl -0pi -e 's/\}\s*\z/\n    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {\n        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)\n    }\n\n    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {\n        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)\n    }\n}\n/' "$AD"
   echo "AppDelegate.swift für Push ergänzt"
 fi
-if ! grep -rq "aps-environment" ios/App/App/*.entitlements 2>/dev/null; then
-  echo ""
-  echo ">>> EINMALIG IN XCODE: App → Signing & Capabilities → „+ Capability“ → „Push Notifications“ hinzufügen."
-  echo ""
+# Push-Fähigkeit (ersetzt „+ Capability → Push Notifications“ in Xcode)
+ENT=ios/App/App/App.entitlements
+PBX=ios/App/App.xcodeproj/project.pbxproj
+if [ ! -f "$ENT" ]; then
+  cat > "$ENT" <<'PL'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>aps-environment</key>
+	<string>development</string>
+</dict>
+</plist>
+PL
+elif ! grep -q aps-environment "$ENT"; then
+  /usr/libexec/PlistBuddy -c "Add :aps-environment string development" "$ENT"
+fi
+if [ -f "$PBX" ] && ! grep -q CODE_SIGN_ENTITLEMENTS "$PBX"; then
+  perl -pi -e 's/^(\s*)(PRODUCT_BUNDLE_IDENTIFIER = "?de\.berndklein\.fairloop"?;)/$1CODE_SIGN_ENTITLEMENTS = App\/App.entitlements;\n$1$2/' "$PBX"
+  grep -q CODE_SIGN_ENTITLEMENTS "$PBX" && echo "Push-Fähigkeit eingetragen" || echo ">>> Bitte in Xcode: Signing & Capabilities → + Capability → Push Notifications"
+fi
+
+# Cloud Functions: Schlüssel einmalig hinterlegen, hochladen wenn sich functions/ geändert hat
+KEY_ID=7QBY9ZD5TH; TEAM_ID=T4QD3M3TX4; KEY=~/Downloads/AuthKey_$KEY_ID.p8
+FHASH=$(cat functions/index.js functions/package.json | shasum | cut -c1-12)
+if [ "$(cat .functions-deployed 2>/dev/null)" != "$FHASH" ]; then
+  echo "== Cloud Functions einrichten =="
+  FB=(npx -y firebase-tools@latest)
+  if $FB login && $FB use haushalt-bf7a1; then
+    if [ ! -f .push-secrets-done ]; then
+      if [ -f "$KEY" ]; then
+        T=$(mktemp -d); printf %s "$KEY_ID" > "$T/kid"; printf %s "$TEAM_ID" > "$T/tid"
+        $FB functions:secrets:set APNS_KEY --data-file "$KEY" && \
+        $FB functions:secrets:set APNS_KEY_ID --data-file "$T/kid" && \
+        $FB functions:secrets:set APNS_TEAM_ID --data-file "$T/tid" && touch .push-secrets-done
+        rm -rf "$T"
+      else
+        echo ">>> $KEY fehlt – Push-Schlüssel nicht hinterlegt."
+      fi
+    fi
+    if [ -f .push-secrets-done ]; then
+      (cd functions && npm install --no-audit --no-fund) && $FB deploy --only functions --force && echo "$FHASH" > .functions-deployed \
+        || echo ">>> FEHLER beim Hochladen der Cloud Functions (Details oben)"
+    fi
+  else
+    echo ">>> Firebase-Anmeldung fehlgeschlagen – Cloud Functions übersprungen."
+  fi
 fi
 echo "== Fertig, öffne Xcode =="
 npx cap open ios
