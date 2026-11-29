@@ -1,6 +1,6 @@
 {
   "name": "fairloop",
-  "version": "18.7.3",
+  "version": "18.10.0",
   "private": true,
   "description": "Fairloop – Haushalt fair verteilt (Web-App + iOS-App über Capacitor)",
   "scripts": {
@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "@capacitor/core": "^8.5.0",
-    "@capacitor/ios": "^8.5.0"
+    "@capacitor/ios": "^8.5.0",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@ebarooni/capacitor-calendar": "^8.2.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.0"

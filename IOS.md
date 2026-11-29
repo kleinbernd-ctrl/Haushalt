@@ -34,3 +34,9 @@ Dann in Xcode erneut ▶.
 
 - Bundle-ID: `de.berndklein.fairloop` (in `capacitor.config.json`). Nach dem ersten Upload zu App Store Connect nicht mehr änderbar.
 - `www/`, `node_modules/` werden nicht ins Repo eingecheckt. Der Ordner `ios/` schon.
+
+## Einfachster Weg: `iOS-aktualisieren.command`
+
+Doppelklick im Finder holt den neuesten Stand von `main`, installiert alles, trägt die
+Berechtigungstexte für Kalender und Erinnerungen in die Info.plist ein und öffnet Xcode.
+Danach in Xcode ▶ drücken.
