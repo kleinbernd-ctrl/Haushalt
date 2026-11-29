@@ -15,7 +15,7 @@ const http2 = require('http2');
 const crypto = require('crypto');
 
 // Muss zum Standort der Firestore-Datenbank passen (siehe PUSH.md): eur3 → europe-west1, nam5 → us-central1, europe-west3 → europe-west3
-const REGION = 'europe-west1';
+const REGION = 'europe-west3'; // Firestore-Standort des Projekts haushalt-bf7a1
 const BUNDLE_ID = 'de.berndklein.fairloop';
 const TASK_BATCH_MS = 3 * 60 * 1000; // so lange warten, ob noch weitere neue Aufgaben dazukommen
 const MAX_AGE_MS = 36 * 3600 * 1000; // ältere Einträge verwerfen
