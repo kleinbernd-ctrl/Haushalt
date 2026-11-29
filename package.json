@@ -1,6 +1,6 @@
 {
   "name": "fairloop",
-  "version": "18.10.0",
+  "version": "18.11.0",
   "private": true,
   "description": "Fairloop – Haushalt fair verteilt (Web-App + iOS-App über Capacitor)",
   "scripts": {
