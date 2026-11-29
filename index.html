@@ -1473,7 +1473,9 @@ async function shareAny(title,text,url){
  if(ch==='sms')location.href='sms:?&body='+encodeURIComponent(full);
  if(ch==='copy'){try{await navigator.clipboard.writeText(full);toast('Kopiert')}catch(e){uiAlert(full,'Zum Kopieren')}}
 }
-function appUrl(){return location.origin+location.pathname}
+/* In der iOS-App (capacitor://localhost) gibt es keine teilbare Adresse, dann gilt die Web-Adresse */
+const WEB_BASE=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://kleinbernd-ctrl.github.io/Haushalt/';
+function appUrl(){return WEB_BASE}
 function shareApp(){return shareAny('Fairloop – Haushalt fair verteilen','Kennst du Fairloop? Damit verteilt ihr Haushaltsaufgaben fair nach Zeit, hakt ab, tauscht und führt eine Einkaufsliste. Kostenlos, läuft im Browser und lässt sich zum Startbildschirm hinzufügen. Schau dir das 1-Minuten-Video an:',appUrl()+'?intro')}
 function shareInvite(){if(!plan)return;return shareAny('Einladung zu Fairloop','Ich lade dich zu unserem Haushalt „'+plan.name+'“ in Fairloop ein. Öffne den Link, erstelle ein eigenes Konto und tritt mit diesem Code bei: '+plan.code,appUrl()+'#join='+plan.code)}
 
@@ -1567,7 +1569,7 @@ function shareAppBox(){return `<h2>Fairloop weiterempfehlen</h2><div class="box"
 /* Messenger */
 function msgOffer(from,items){return '🔄 Tauschangebot von '+pname(from)+': '+itemsText(items)+'. Wer übernimmt? Gegenangebot hier:'}
 async function shareMsg(text,hash){
- const url=location.origin+location.pathname+'#'+(hash||'tausch'),full=text+'\n'+url;
+ const url=WEB_BASE+'#'+(hash||'tausch'),full=text+'\n'+url;
  if(navigator.share){try{await navigator.share({text:full});return}catch(e){if(e&&e.name==='AbortError')return}}
  const ch=await dlgShow({title:'Nachricht teilen',text:full,choices:[{v:'wa',l:'In WhatsApp öffnen'},{v:'copy',l:'Text kopieren (für Signal & Co.)'}],cancel:'Schließen'});
  if(ch==='wa')window.open('https://wa.me/?text='+encodeURIComponent(full),'_blank');

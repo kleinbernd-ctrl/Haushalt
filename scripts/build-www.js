@@ -1,0 +1,20 @@
+// Kopiert die Web-App-Dateien nach www/, damit Capacitor sie in die iOS-App packt.
+// Die Web-App auf GitHub Pages bleibt davon unberührt.
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..');
+const out = path.join(root, 'www');
+const files = [
+  'index.html', 'datenschutz.html', 'manifest.json', 'intro.mp4',
+  'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'
+];
+
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out);
+for (const f of files) {
+  const src = path.join(root, f);
+  if (fs.existsSync(src)) fs.copyFileSync(src, path.join(out, f));
+  else console.warn('fehlt:', f);
+}
+console.log('www/ gebaut mit', fs.readdirSync(out).length, 'Dateien');

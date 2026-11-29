@@ -1,0 +1,9 @@
+{
+  "appId": "de.berndklein.fairloop",
+  "appName": "Fairloop",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#F6F6FB"
+  }
+}
