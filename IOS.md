@@ -5,11 +5,11 @@ Die Web-App bleibt wie bisher auf GitHub Pages. Capacitor packt dieselben Dateie
 ## Einmalig auf dem Mac
 
 1. Node.js (LTS) von nodejs.org installieren, Xcode aus dem App Store installieren und einmal starten.
-2. Repo holen und auf den Zweig `ios` wechseln:
+2. Repo holen:
    ```
    git clone https://github.com/kleinbernd-ctrl/Haushalt.git
    cd Haushalt
-   git checkout ios
+
    npm install
    ```
 3. iOS-Projekt anlegen:
