@@ -16,5 +16,16 @@ setkey NSCalendarsFullAccessUsageDescription "Fairloop trägt deine Haushaltsauf
 setkey NSCalendarsUsageDescription "Fairloop trägt deine Haushaltsaufgaben in den Kalender „Fairloop“ ein und hält ihn aktuell."
 setkey NSRemindersFullAccessUsageDescription "Fairloop legt deine offenen Haushaltsaufgaben in der Erinnerungen-Liste „Fairloop“ an."
 setkey NSRemindersUsageDescription "Fairloop legt deine offenen Haushaltsaufgaben in der Erinnerungen-Liste „Fairloop“ an."
+# Push-Mitteilungen: Gerätekennung von iOS an Capacitor weiterreichen (nur einmal einfügen)
+AD=ios/App/App/AppDelegate.swift
+if [ -f "$AD" ] && ! grep -q capacitorDidRegisterForRemoteNotifications "$AD"; then
+  perl -0pi -e 's/\}\s*\z/\n    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {\n        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)\n    }\n\n    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {\n        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)\n    }\n}\n/' "$AD"
+  echo "AppDelegate.swift für Push ergänzt"
+fi
+if ! grep -rq "aps-environment" ios/App/App/*.entitlements 2>/dev/null; then
+  echo ""
+  echo ">>> EINMALIG IN XCODE: App → Signing & Capabilities → „+ Capability“ → „Push Notifications“ hinzufügen."
+  echo ""
+fi
 echo "== Fertig, öffne Xcode =="
 npx cap open ios

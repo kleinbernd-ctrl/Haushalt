@@ -40,10 +40,9 @@ p{margin:0 0 10px}nav a{margin-right:14px}a{color:inherit}.muted{color:var(--mut
 <h3>Kinder im Haushalt</h3>
 <p>Ein Konto anlegen sollen nur Erwachsene. Kinder können als Personen im Haushalt geführt werden; dafür genügt ein Vorname oder Spitzname. Bitte gib über Kinder keine weiteren Daten ein, als für die Aufgabenverteilung nötig sind.</p>
 
-<!-- ERST AKTIVIEREN, WENN PUSH-BENACHRICHTIGUNGEN IN DER APP SIND
-<h3>Push-Benachrichtigungen (iOS-App)</h3>
-<p>Wenn du Benachrichtigungen erlaubst, erhält dein Gerät eine Gerätekennung (Push-Token) vom Apple Push Notification Service. Diese wird zusammen mit deinem Konto in Google Firebase gespeichert, damit Fairloop dich z. B. an fällige Aufgaben erinnern kann. Die Benachrichtigungen werden über Firebase Cloud Messaging (Google) und Apple zugestellt. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du kannst sie jederzeit in den iOS-Einstellungen widerrufen; das Token wird dann nicht mehr genutzt und mit deinem Konto gelöscht.</p>
--->
+<h3>Mitteilungen (iOS-App)</h3>
+<p>Erinnerungen an anstehende und überfällige Aufgaben sowie die Wochenübersicht plant die App direkt auf deinem iPhone; dafür werden keine Daten übertragen.</p>
+<p>Für Push-Mitteilungen über neue Aufgaben und Ausschreibungen erhält dein Gerät eine Gerätekennung (Push-Token) vom Apple Push Notification Service. Diese wird zusammen mit deinen Mitteilungs-Einstellungen und deiner Zeitzone in deinem Konto in Google Firebase gespeichert. Legt jemand in deinem Haushalt eine Aufgabe an oder schreibt etwas aus, erzeugt ein Dienst in Google Firebase (Cloud Functions) die Mitteilung mit Aufgabenname und Vorname und übergibt sie an Apple zur Zustellung. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du kannst Push-Mitteilungen jederzeit in der App oder in den iOS-Einstellungen ausschalten; ungültige Tokens werden automatisch gelöscht.</p>
 
 <!-- ERST AKTIVIEREN, WENN DER KI-ASSISTENT LIVE IST
 <h3>KI-Assistent</h3>

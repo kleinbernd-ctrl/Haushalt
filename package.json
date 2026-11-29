@@ -1,17 +1,19 @@
 {
   "name": "fairloop",
-  "version": "18.11.0",
+  "version": "18.12.0",
   "private": true,
   "description": "Fairloop – Haushalt fair verteilt (Web-App + iOS-App über Capacitor)",
   "scripts": {
     "build": "node scripts/build-www.js",
     "ios": "npm run build && npx cap sync ios && npx cap open ios",
-    "sync": "npm run build && npx cap sync ios"
+    "sync": "npm run build && npx cap sync ios",
+    "deploy:functions": "cd functions && npm install && cd .. && npx firebase-tools deploy --only functions"
   },
   "dependencies": {
     "@capacitor/core": "^8.5.0",
     "@capacitor/ios": "^8.5.0",
     "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor/push-notifications": "^8.0.0",
     "@ebarooni/capacitor-calendar": "^8.2.0"
   },
   "devDependencies": {

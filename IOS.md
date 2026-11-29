@@ -40,3 +40,7 @@ Dann in Xcode erneut ▶.
 Doppelklick im Finder holt den neuesten Stand von `main`, installiert alles, trägt die
 Berechtigungstexte für Kalender und Erinnerungen in die Info.plist ein und öffnet Xcode.
 Danach in Xcode ▶ drücken.
+
+## Push-Mitteilungen
+
+Einrichtung (Blaze, APNs-Schlüssel, Cloud Functions, Xcode-Capability): siehe [PUSH.md](PUSH.md).
