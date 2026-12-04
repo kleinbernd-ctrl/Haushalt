@@ -70,5 +70,9 @@ if [ "$(cat .functions-deployed 2>/dev/null)" != "$FHASH" ]; then
     echo ">>> Firebase-Anmeldung fehlgeschlagen – Cloud Functions übersprungen."
   fi
 fi
+/usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PL" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PL"
+PBX=ios/App/App.xcodeproj/project.pbxproj
+sed -i '' -e 's/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = 1.0;/' -e "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $(date +%Y%m%d%H%M);/" "$PBX"
+echo "Store-Version 1.0, Build $(date +%Y%m%d%H%M)"
 echo "== Fertig, öffne Xcode =="
 npx cap open ios
