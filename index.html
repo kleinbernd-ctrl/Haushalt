@@ -1117,7 +1117,7 @@ document.addEventListener('click',async e=>{
  // Tausch
  else if(a==='swapOffer'){const i=+el.dataset.w,key=wid(i)+'|'+el.dataset.t;compose={target:'new',sel:[key,...partnersOf(el.dataset.t).map(x=>wid(i)+'|'+x)],weeks:Math.max(8,i-Math.max(0,nowWeek())+2)};tab='swap';persist();render();window.scrollTo(0,0)}
  else if(a==='planSort'){planSort=v==='task'?'task':'person';try{localStorage.setItem('fl_plansort',planSort)}catch(e){}render()}
- else if(a==='swapShare'){const s=openSwaps().find(x=>x.items.some(it=>it.w+'|'+it.task===el.dataset.k));if(s)shareMsg(msgOffer(s.from,s.items))}
+ else if(a==='swapShare'){const s=openSwaps().find(x=>x.items.some(it=>it.w+'|'+it.task===el.dataset.k));if(s)s.kind==='give'?shareMsg(msgGive(s.from,s.items),'take='+s.id):shareMsg(msgOffer(s.from,s.items))}
  else if(a==='swapQuick'){const i=+el.dataset.w,w=wid(i),keys=[w+'|'+el.dataset.t,...partnersOf(el.dataset.t).map(x=>w+'|'+x)],items=myOccurrences(Math.max(1,i-Math.max(0,nowWeek())+1)).filter(o=>keys.includes(o.key)).map(o=>({w:o.w,task:o.task,tname:o.tname,min:o.min}));if(!items.length)return;if(!await uiConfirm('Diese '+(items.length>1?items.length+' Aufgaben':'Aufgabe')+' zum Tausch anbieten?\n\n'+items.map(x=>'• '+x.tname+' ('+occLabel(x.w)+')').join('\n'),'Anbieten'))return;H().collection('swaps').add({from:me,items,status:'open',offers:[],created:iso(new Date())}).then(()=>{render();toast('Tauschangebot erstellt','Per Messenger teilen',()=>shareMsg(msgOffer(me,items)))}).catch(fail)}
  else if(a==='qrShow'){showInviteQR()}
  else if(a==='give'){giveAway(+el.dataset.w,el.dataset.t)}
@@ -1139,7 +1139,7 @@ document.addEventListener('click',async e=>{
   }
  }
  else if(a==='swapUnoffer'){const s=swaps.find(x=>x.id===el.dataset.s);if(s)H().collection('swaps').doc(s.id).update({offers:(s.offers||[]).filter(o=>o.by!==me).map(o=>({id:o.id,by:o.by,items:o.items}))}).catch(fail)}
- else if(a==='swapShare'){const s=swaps.find(x=>x.id===el.dataset.s);if(s)shareMsg(msgOffer(s.from,s.items))}
+ else if(a==='swapShare'){const s=swaps.find(x=>x.id===el.dataset.s);if(s)s.kind==='give'?shareMsg(msgGive(s.from,s.items),'take='+s.id):shareMsg(msgOffer(s.from,s.items))}
  else if(a==='swapCancel'){if(await uiConfirm('Tauschangebot zurückziehen?','Zurückziehen',true))H().collection('swaps').doc(el.dataset.s).update({status:'cancelled'}).catch(fail)}
  else if(a==='swapAccept'){
   const s=swaps.find(x=>x.id===el.dataset.s),o=s&&s.offers.find(x=>x.id===el.dataset.o);if(!s||!o)return;
