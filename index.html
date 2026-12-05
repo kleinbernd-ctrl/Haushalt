@@ -1813,7 +1813,7 @@ async function shareAny(title,text,url){
  if(ch==='copy'){try{await navigator.clipboard.writeText(full);toast('Kopiert')}catch(e){uiAlert(full,'Zum Kopieren')}}
 }
 /* In der iOS-App (capacitor://localhost) gibt es keine teilbare Adresse, dann gilt die Web-Adresse */
-const WEB_BASE=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://kleinbernd-ctrl.github.io/Haushalt/';
+const WEB_BASE=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://fairloop.org/';
 function appUrl(){return WEB_BASE}
 function shareApp(){return shareAny('Fairloop – Haushalt fair verteilen','Kennst du Fairloop? Damit verteilt ihr Haushaltsaufgaben fair nach Zeit, hakt ab, tauscht und führt eine Einkaufsliste. Kostenlos, läuft im Browser und lässt sich zum Startbildschirm hinzufügen. Schau dir das 1-Minuten-Video an:',appUrl()+'?intro')}
 /* Übernehmen anfragen: gespiegelt zu Abgeben */
