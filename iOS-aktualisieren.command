@@ -10,6 +10,11 @@ git checkout main 2>/dev/null; git pull origin main || echo "(git pull überspru
 npm install --no-audit --no-fund || { echo "FEHLER bei npm install"; exit 1; }
 npm run build || { echo "FEHLER beim Build"; exit 1; }
 if [ -d ios ]; then npx cap sync ios; else npx cap add ios; fi || { echo "FEHLER bei Capacitor"; exit 1; }
+# App-Symbol (hell, dunkel, getönt) ins Xcode-Projekt kopieren
+AI=ios/App/App/Assets.xcassets/AppIcon.appiconset
+if [ -d resources/AppIcon ] && [ -d ios/App/App/Assets.xcassets ]; then
+  rm -rf "$AI" && mkdir -p "$AI" && cp resources/AppIcon/* "$AI"/ && echo "App-Symbol aktualisiert"
+fi
 PL=ios/App/App/Info.plist
 setkey(){ /usr/libexec/PlistBuddy -c "Set :$1 $2" "$PL" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$PL"; }
 setkey NSCalendarsFullAccessUsageDescription "Fairloop trägt deine Haushaltsaufgaben in den Kalender „Fairloop“ ein und hält ihn aktuell."
