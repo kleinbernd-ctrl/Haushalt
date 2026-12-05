@@ -44,6 +44,10 @@ PL
 elif ! grep -q aps-environment "$ENT"; then
   /usr/libexec/PlistBuddy -c "Add :aps-environment string development" "$ENT"
 fi
+# Passwörter-App: Zugangsdaten von fairloop.org in der App anbieten und dort speichern (Associated Domains)
+if ! grep -q associated-domains "$ENT"; then
+  /usr/libexec/PlistBuddy -c "Add :com.apple.developer.associated-domains array" -c "Add :com.apple.developer.associated-domains:0 string webcredentials:fairloop.org" "$ENT" && echo "Associated Domains (webcredentials:fairloop.org) eingetragen"
+fi
 if [ -f "$PBX" ] && ! grep -q CODE_SIGN_ENTITLEMENTS "$PBX"; then
   perl -pi -e 's/^(\s*)(PRODUCT_BUNDLE_IDENTIFIER = "?de\.berndklein\.fairloop"?;)/$1CODE_SIGN_ENTITLEMENTS = App\/App.entitlements;\n$1$2/' "$PBX"
   grep -q CODE_SIGN_ENTITLEMENTS "$PBX" && echo "Push-Fähigkeit eingetragen" || echo ">>> Bitte in Xcode: Signing & Capabilities → + Capability → Push Notifications"

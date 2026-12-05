@@ -41,6 +41,13 @@ Doppelklick im Finder holt den neuesten Stand von `main`, installiert alles, tr�
 Berechtigungstexte für Kalender und Erinnerungen in die Info.plist ein und öffnet Xcode.
 Danach in Xcode ▶ drücken.
 
+## Passwörter-App (Associated Domains)
+
+`iOS-aktualisieren.command` trägt `webcredentials:fairloop.org` in `App.entitlements` ein. Gegenstück auf der
+Website: `.well-known/apple-app-site-association` (Team-ID `T4QD3M3TX4`, Bundle-ID `de.berndklein.fairloop`).
+`.nojekyll` sorgt dafür, dass GitHub Pages den Ordner `.well-known` ausliefert.
+Damit schlägt das iPhone in der App die gespeicherten Zugangsdaten für fairloop.org vor.
+
 ## Push-Mitteilungen
 
 Einrichtung (Blaze, APNs-Schlüssel, Cloud Functions, Xcode-Capability): siehe [PUSH.md](PUSH.md).
