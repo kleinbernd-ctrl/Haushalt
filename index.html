@@ -344,6 +344,46 @@ header{position:sticky;top:0;z-index:30;background:var(--bg);margin:calc(-10px -
 .brand .logo{box-shadow:none}
 /* iOS zoomt beim Antippen von Feldern unter 16px hinein und bleibt danach verschoben */
 @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
+/* Großer Kalender (Querformat) */
+body.bigcal .wrap{max-width:1200px}
+body.bigland header,body.bigland .tabs{display:none}
+body.bigland .wrap{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-bottom:16px}
+body.bigland .chips{padding:4px 0 2px}
+.bc-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bc-head h3{margin:0;flex:1;text-align:center;font-size:16px;min-width:120px}
+.bc-head .seg{margin:0}
+.bc{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+.bc th{font-size:11.5px;color:var(--mute);font-weight:700;padding:2px 0;text-align:left}
+.bc td{vertical-align:top;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;height:64px;overflow:hidden}
+.bc td.out{opacity:.45}
+.bc td.today{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.bc td.kw{background:none;border:0;padding:4px 2px;font-size:11px;color:var(--mute)}
+.bc .dn{font-size:12px;font-weight:700;color:var(--mute);display:block;margin-bottom:2px}
+.bc.wv td{height:auto;min-height:140px}
+.cev{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--pc,var(--acc));background:color-mix(in srgb,var(--pc,var(--acc)) 14%,transparent);color:var(--ink);border-radius:5px;padding:2px 5px;margin:2px 0;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.bc.wv .cev{white-space:normal;font-size:12.5px;padding:4px 6px}
+.cev.s-done{opacity:.55;text-decoration:line-through}
+.cev.s-late{background:color-mix(in srgb,var(--red) 16%,transparent);border-left-color:var(--red)}
+.cev.s-today{font-weight:700}
+.cev.more{background:none;border-left-color:transparent;color:var(--acc);padding-left:2px}
+.cev .pi{font-size:10px;color:var(--mute);margin-left:4px}
+.yr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+.yr .box{margin:0;padding:8px}
+.yr h4{margin:0 0 4px;font-size:13px}
+.ym{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed}
+.ym th{font-size:9.5px;color:var(--mute);font-weight:600}
+.ym td{text-align:center;font-size:10.5px;padding:3px 0;border-radius:5px;cursor:pointer}
+.ym td.x{cursor:default}
+.ym td.y-done{background:color-mix(in srgb,var(--green) 30%,transparent)}
+.ym td.y-late{background:color-mix(in srgb,var(--red) 30%,transparent)}
+.ym td.y-open{background:var(--accs)}
+.ym td.y-soon{background:var(--chip)}
+.ym td.today{outline:2px solid var(--acc)}
+.bc-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin-top:8px}
+.bc-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#app.swl{animation:swl .22s ease}#app.swr{animation:swr .22s ease}
+@keyframes swl{from{opacity:.3;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes swr{from{opacity:.3;transform:translateX(-28px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -361,9 +401,9 @@ const COLORS=['#2b5d8a','#c0563f','#2e8a5a','#8456b0','#c28a1e','#21918f','#b548
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const DAY=864e5;
-const APP_VERSION='18.24.1';
+const APP_VERSION='18.25';
 const DATA_VERSION=5;
-const CHANGELOG={'18.24':['Plan vereinfacht: Heute für dich, darunter die Woche nach Aufgaben, Personen filtern die Liste'],'18.23':['Neues Farbschema Aurora (Petrol und Nachtblau) passend zum App-Symbol'],'18.22':['Aufgeräumte Anmeldeseite: Anmelden oder Konto erstellen, Hilfe bei Bedarf','Passwort ändern unter Einstellungen → Hilfe und Rechtliches','Passwort zurücksetzen jetzt direkt auf fairloop.org, die Passwörter-App speichert es unter fairloop.org'],'18.21':['Nutzungsstatistik nur noch mit Zustimmung (bei neuen Haushalten aus)'],'18.20':['Plan schlanker: ohne Wochenbalken, Monatsübersicht jetzt unter Einstellungen → Kalender & Erinnerungen','„Aus Vorwochen offen“ und „Bei Bedarf“ eingeklappt unter der Liste','Einrichtung: neuer Schritt Erinnerungen & Kalender','Kräftigere Schrift, Überschriften mit Farbverlauf'],'18.19':['„Übernehmen“: Aufgaben anderer anfragen – die Person stimmt per Link zu','Eindeutige Namen in Nachrichten, z. B. „Staubsaugen-KW49“ oder „Tisch-abwischen-Dienstag“'],'18.18':['Aufgeräumter Plan: Timer, Abgeben und Tauschen erscheinen nach Antippen der Aufgabe','Kräftigere Schrift'],'18.17':['Plan: Aufgaben „Abgeben“ – per WhatsApp, Signal & Co. fragen, wer übernimmt','Link „Übernehmen“: selbst übernehmen oder fair neu verteilen lassen'],'18.16':['Plan: „Heute für dich“ ganz oben, Monatsübersicht eingeklappt','Abhaken mit einem Tipp – mit „Rückgängig“ für ein paar Sekunden','Einladung auch als QR-Code','Neue Haushalte starten mit weniger Funktionen, mehr lässt sich jederzeit einschalten'],'18.15':['Nutzungsbedingungen: unter Hilfe und Rechtliches und bei der Registrierung'],'18.14':['Plan: großer Umschalter „Nach Personen“ / „Nach Aufgaben“','Nach Aufgaben: alle Aufgaben der Woche mit Zuständigkeit, eigene Aufgaben direkt tauschen und per Messenger teilen'],'18.13':['Fehler behoben: Auf dem iPhone verschob sich die Ansicht nach dem Antippen kleiner Eingabefelder (z. B. Anteil, Rolle, Stundenlohn) und die Leiste unten war verdeckt'],'18.12':['iPhone-App: Push-Mitteilungen, wenn jemand neue Aufgaben anlegt oder etwas ausschreibt','iPhone-App: Erinnerung an überfällige Aufgaben und montags eine Wochenübersicht'],'18.11':['iPhone-App: In der Erinnerungen-App abgehakte Aufgaben übernimmt Fairloop beim Öffnen – nach Bestätigung wie beim normalen Abhaken'],'18.10':['iPhone-App: tägliche Erinnerung an deine offenen Aufgaben','iPhone-App: Aufgaben automatisch im Kalender „Fairloop“ und in der Erinnerungen-App'],'18.9':['Wochenansicht: farbige Balken zeigen, wer wie viel Zeit geplant und schon erledigt hat','Neues Design „Clean mit Farbe“: ruhiger, heller Look mit blauem Akzent, auch im Dunkelmodus'],'18.8':['Aufgaben aus Vorwochen stehen mit Kalenderwoche in der aktuellen Woche, bei festem Tag mit Wochentag (z. B. „KW 47 · Fr“), bei monatlichen und selteneren Aufgaben mit Monat (z. B. „KW 44 · Okt“)','Steht eine Aufgabe doppelt an, fragt Fairloop beim Abhaken, für welche Woche es zählt','Zeitfenster pro Aufgabe, z. B. Fr–So: vorher steht „ab Fr“ im Plan','Mindestabstand zur letzten Erledigung, damit nicht Sonntag und gleich wieder Montag geputzt wird','Pro Aufgabe wählbar: offen gebliebene Woche nachholen oder mit der nächsten Erledigung abhaken'],'18.7':['Erklärvideo: Wer den Weiterempfehlungs-Link öffnet, sieht zuerst ein 1-Minuten-Video','Video auch auf der Anmeldeseite und über das Fairloop-Logo abrufbar'],'18.6':['Einrichtungsassistent für neue Haushalte: Name, Personen mit Rollen, Einladen, Funktionen mit Erklärung, Startbildschirm','Tipp auf das Fairloop-Logo: Über Fairloop, Jetzt teilen, als App installieren','Einladung mit Link teilen: Der Code wird beim Beitreten automatisch eingetragen','Als App installieren: Anleitung bzw. Button unter Einstellungen → Haushalt & Konto'],'18.5':['Fairloop weiterempfehlen: den App-Link per WhatsApp, Signal, E-Mail, SMS und mehr teilen – unter Einstellungen → Haushalt & Konto, am Ende der Führung und auf der Anmeldeseite'],'18.4':['Rollen für Personen: Elternteil, Kind oder Mitglied','Beim Abhaken und Buchen kann jeder nur noch sich selbst auswählen, Eltern zusätzlich die Kinder','Kinderprofile brauchen kein eigenes Konto, die Eltern bedienen sie'],'18.3':['Bilanz neu: „Erledigte Arbeit“ je Person für diese oder letzte Woche, Monat, Jahr oder einen frei gewählten Zeitraum – mit Zeit und Lohn je Aufgabe, Summe und auf Wunsch jeder einzelnen Erledigung','Monatsverlauf, „Erledigt im Monat/insgesamt“ und „Zeit nach Art/je Aufgabe“ entfallen dafür','Gemessene Zeiten: „Dauer anpassen“ übernimmt eine gemessene Zeit direkt oder eine selbst eingetragene','„Noch offen aus Vorwochen“ steht jetzt in der jeweiligen vergangenen Woche statt in der aktuellen','Nachbuchen: Aufgaben lassen sich in jeder vergangenen Woche nachträglich abhaken. Zeit und Lohn zählen im Monat der Buchung'],'18.2':['Ein Tipp auf eine Aufgabe im Plan zeigt, was zu tun ist – mit Schritten und Fotos. Über „Bearbeiten“ geht es in den Editor'],'18.1':['Aufgaben lassen sich direkt aus dem Plan und aus der Bilanz öffnen: auf den Namen tippen. Danach geht es zurück an dieselbe Stelle'],'18.0':['Aufgaben zeigen, wer sie angelegt und zuletzt geändert hat','Startdatum: Aufgaben können ab einem bestimmten Tag starten','Mehrere Aufgaben auf einmal ändern','Reihenfolge: Eine Aufgabe kann nach einer anderen kommen, z. B. Wischen nach Abstauben – auf Wunsch von derselben Person','Fotos bei Aufgaben als Anleitung'],'17.4':['Bilanz „Geplante Arbeit“: wählbar diese Woche, nächste Woche, 4 Wochen, bis der Zyklus komplett ist oder 52 Wochen – je Person mit allen Aufgaben und Zeiten'],'17.3':['Kalender aufgeräumt: die Punkte pro Person neben der Kalenderwoche sind entfernt, der Fortschrittsring bleibt'],'17.2':['Stundenlohn pro Person statt pro Aufgabe: unter Einstellungen → Personen. Bei der Aufgabe wird nur noch festgelegt, ob sie bezahlt wird','Plan-Updates: Zahl am Reiter „Plan“, Hinweis bei Änderungen während die App offen ist, Schild „geändert“ auch bei eigenen Änderungen (3 Tage)','Im Verlauf steht, ab wann eine Änderung gilt','Aufgaben, die durch eine Änderung wegfallen, erscheinen nicht mehr als „offen aus Vorwochen“'],'17.1':['Beim Abhaken mit Timer steht, wo man einstellt, ob die gemessene oder die geplante Zeit gutgeschrieben wird'],'17.0':['Timer-Gutschrift: Auf Wunsch zählt die gemessene oder von Hand eingetragene Zeit für Bilanz und Lohn – einstellbar unter Einstellungen → Funktionen, optional mit Obergrenze','Hinweis auf Änderungen: Im Plan steht, was sich seit deinem letzten Besuch an Aufgaben, Personen und Einstellungen geändert hat','Geänderte Aufgaben tragen das Schild „geändert“'],'16.4':['Fehler behoben: Werden die Wochentage einer Aufgabe geändert, die diese Woche schon teilweise abgehakt ist, gilt die Änderung erst ab nächster Woche','Fehler behoben: Abhaken konnte in seltenen Fällen beim Speichern scheitern','Nach dem Timer wird nur noch bei spürbarer Abweichung gefragt, ob die Dauer übernommen werden soll','Beim Stoppen des Timers steht „ich“ in der Auswahl oben'],'16.3':['Jeder kann für jeden abhaken: beim Abhaken auswählen, wer die Aufgabe erledigt hat – mit doppelter Bestätigung','Im Plan steht, wer eingetragen hat, wenn es nicht die ausführende Person war'],'16.2':['„Ab wann soll das gelten?“ kommt beim Ein- und Ausschalten von Funktionen nur noch, wenn sich dadurch die Verteilung ändert (Abwesenheit)'],'16.1':['Beim Stoppen des Timers: gemessene Zeit übernehmen, Zeit manuell eingeben oder Zeiterfassung abbrechen'],'16.0':['Wochentage pro Aufgabe: z. B. täglich nur Mo–Fr oder wöchentlich mehrmals (Mi + Sa)','Timer: Start und Stopp bei jeder Aufgabe, die gemessene Zeit lässt sich beim Abhaken korrigieren','Bilanz „Gemessene Zeiten“: geplant gegen gemessen, mit Übernahme als neue Dauer nach Bestätigung'],'15.0':['Neuer Reiter „Aufgaben“ statt „Markt“: alle Aufgaben, Tauschen und Ausschreiben an einem Ort','Ausschreiben vereinfacht: Wer zuerst mit doppelter Bestätigung übernimmt, bekommt die Aufgabe'],'14.0':['Einfacher: Bei jeder Aufgabe legst du fest, wer mitmacht und wie ausgeglichen wird. Gruppen entfallen','Anteil (z. B. Kinder 50 %) jetzt direkt bei der Person','Neu: Chat für den Haushalt','Neu: Einkaufsliste mit doppelter Bestätigung beim Abhaken'],'13.0':['Beim Ändern von Aufgaben, Gruppen, Personen und Funktionen wählst du, ab wann die Änderung gilt: sofort, nächste Woche, nächster Monat oder ab einem Tag'],'12.2':['Bereits abgehakte Aufgaben bleiben bei ihrer Person, auch wenn Einstellungen geändert werden'],'12.1':['Hinweisleiste verschwindet wieder vollständig'],'12.0':['Neues Design: hell, freundlich, mit Navigation am unteren Rand','Fortschrittsringe im Kalender zeigen, wie viel jeder Woche erledigt ist'],'11.0':['Persönlicher Zugang: Jedes Konto gehört fest zu einer Person','Man kann nur noch für sich selbst abhaken, tauschen und buchen – und für Personen ohne eigenes Konto','Der Admin ist an sein Konto gebunden, die PIN entfällt dann'],'10.0':['Funktionen ein- und ausschalten unter Einstellungen → Funktionen','Voreinstellungen „Einfach“, „Familie“ und „Alles“','Führung zeigt nur eingeschaltete Funktionen'],'9.1':['Abhaken und Buchen werden doppelt bestätigt und sind danach endgültig','Korrekturen nur noch durch den entsperrten Admin'],'9.0':['Neuer Reiter „Markt“: Tauschen und Ausschreibungen an einem Ort','Ausschreibungen: Aufgabe anbieten, annehmen oder Gegenvorschlag machen; vereinbarte Aufgaben kommen automatisch in den Plan','Neue Aufgabenart „einmalig“ mit Datum','Lohn kann vom Haushalt oder von einer Person bezahlt werden','Pro Aufgabe wählbar, ob sie für die faire Verteilung zählt'],'8.4':['Zeit oder Lohn schenken: Wer eine Aufgabe für jemand anderen erledigt, kann sich die Zeit, den Lohn oder beides nicht gutschreiben lassen'],'8.3':['Aufgaben anderer übernehmen: beim Abhaken auswählen, wer es erledigt hat','Tauschen ohne Gegenleistung: Aufgaben einfach übernehmen'],'8.2':['Die App heißt jetzt Fairloop'],'8.1':['Anonyme Nutzungsstatistik (abschaltbar unter Haushalt & Konto)','Entwicklerbereich für den Betreiber'],'8.0':['Optionale Admin-Freigabe: Änderungen an Aufgaben, Personen und Gruppen bestätigt der Admin per PIN','Feedback-Funktion für die Beta-Phase (unten auf jeder Seite)'],'7.0':['Neue, selbsterklärende Namen: Plan, Tauschen, Bilanz, Einstellungen, Gruppen','Tauschpakete: mehrere Aufgaben anbieten und mehrere gegenbieten, die Anzahl muss nicht gleich sein'],'6.2':['Impressum vervollständigt'],'6.1':['Führung und Hilfetexte an die neuen Funktionen angepasst'],'6.0':['Mehrere Gruppen mit eigenem Personenkreis','Anteil pro Person im Pool, z. B. Kinder 50 %','Teilnehmer pro Aufgabe festlegen','Abwesenheit/Urlaub: der Pool verteilt automatisch um','Flexible Zusatzaufgaben, jederzeit buchbar','Auswertung nach festen, Pool- und flexiblen Aufgaben','Bearbeiten in Unterbereiche gegliedert','Impressum, Datenschutz und „Konto löschen“'],'5.0':['Beim Start „Wer bist du?“: Die Seite zeigt zuerst deine Aufgaben','„Noch offen aus Vorwochen“ in der aktuellen Woche','Eigene Dialoge und „Rückgängig“ nach dem Abhaken','Vergangene Wochen bleiben fest, auch wenn der Plan geändert wird','Tauschangebote per WhatsApp, Signal & Co. teilen','Mitglieder verwalten, Einladungscode erneuern, Haushalt verlassen','Als App auf dem Home-Bildschirm installierbar'],'4.2':['Kalender-Export funktioniert jetzt auch auf Android','Erklärungen zum Kalender-Export und zur Anmeldung'],'4.1':['Kalender-Export: Aufgaben als Termine in den iPhone- oder Google-Kalender übernehmen','Hinweis zum Einladungscode auf der Anmeldeseite'],'4.0':['Geldkonto pro Person mit Stundenlohn je Aufgabe','Verdienst-Grafik nach Woche, Monat oder Jahr','Logbuch für Änderungen an Aufgaben und Personen','Führung durch die Funktionen (Fragezeichen oben)','Sicherung herunterladen und einspielen']};
+const CHANGELOG={'18.25':['Kalender: iPhone quer drehen oder im Plan auf „Kalender“ tippen – Woche, Monat oder Jahr, für alle oder eine Person, mit Status','Jede Aufgabe lässt sich überall antippen: abhaken, abgeben, tauschen, teilen, bearbeiten','„Neue Aufgabe“ direkt im Plan','Abgeben an alle im Haushalt, auch wer sonst nicht mitmacht – abgerechnet wird am Ende','Aufgabenliste und Tauschen jetzt unter Einstellungen, Angebote der anderen oben im Plan','Ausschreibungen entfallen – dafür gibt es Bearbeiten und Abgeben','Wischen nach links oder rechts wechselt zwischen den Reitern'],'18.24':['Plan vereinfacht: Heute für dich, darunter die Woche nach Aufgaben, Personen filtern die Liste'],'18.23':['Neues Farbschema Aurora (Petrol und Nachtblau) passend zum App-Symbol'],'18.22':['Aufgeräumte Anmeldeseite: Anmelden oder Konto erstellen, Hilfe bei Bedarf','Passwort ändern unter Einstellungen → Hilfe und Rechtliches','Passwort zurücksetzen jetzt direkt auf fairloop.org, die Passwörter-App speichert es unter fairloop.org'],'18.21':['Nutzungsstatistik nur noch mit Zustimmung (bei neuen Haushalten aus)'],'18.20':['Plan schlanker: ohne Wochenbalken, Monatsübersicht jetzt unter Einstellungen → Kalender & Erinnerungen','„Aus Vorwochen offen“ und „Bei Bedarf“ eingeklappt unter der Liste','Einrichtung: neuer Schritt Erinnerungen & Kalender','Kräftigere Schrift, Überschriften mit Farbverlauf'],'18.19':['„Übernehmen“: Aufgaben anderer anfragen – die Person stimmt per Link zu','Eindeutige Namen in Nachrichten, z. B. „Staubsaugen-KW49“ oder „Tisch-abwischen-Dienstag“'],'18.18':['Aufgeräumter Plan: Timer, Abgeben und Tauschen erscheinen nach Antippen der Aufgabe','Kräftigere Schrift'],'18.17':['Plan: Aufgaben „Abgeben“ – per WhatsApp, Signal & Co. fragen, wer übernimmt','Link „Übernehmen“: selbst übernehmen oder fair neu verteilen lassen'],'18.16':['Plan: „Heute für dich“ ganz oben, Monatsübersicht eingeklappt','Abhaken mit einem Tipp – mit „Rückgängig“ für ein paar Sekunden','Einladung auch als QR-Code','Neue Haushalte starten mit weniger Funktionen, mehr lässt sich jederzeit einschalten'],'18.15':['Nutzungsbedingungen: unter Hilfe und Rechtliches und bei der Registrierung'],'18.14':['Plan: großer Umschalter „Nach Personen“ / „Nach Aufgaben“','Nach Aufgaben: alle Aufgaben der Woche mit Zuständigkeit, eigene Aufgaben direkt tauschen und per Messenger teilen'],'18.13':['Fehler behoben: Auf dem iPhone verschob sich die Ansicht nach dem Antippen kleiner Eingabefelder (z. B. Anteil, Rolle, Stundenlohn) und die Leiste unten war verdeckt'],'18.12':['iPhone-App: Push-Mitteilungen, wenn jemand neue Aufgaben anlegt oder etwas ausschreibt','iPhone-App: Erinnerung an überfällige Aufgaben und montags eine Wochenübersicht'],'18.11':['iPhone-App: In der Erinnerungen-App abgehakte Aufgaben übernimmt Fairloop beim Öffnen – nach Bestätigung wie beim normalen Abhaken'],'18.10':['iPhone-App: tägliche Erinnerung an deine offenen Aufgaben','iPhone-App: Aufgaben automatisch im Kalender „Fairloop“ und in der Erinnerungen-App'],'18.9':['Wochenansicht: farbige Balken zeigen, wer wie viel Zeit geplant und schon erledigt hat','Neues Design „Clean mit Farbe“: ruhiger, heller Look mit blauem Akzent, auch im Dunkelmodus'],'18.8':['Aufgaben aus Vorwochen stehen mit Kalenderwoche in der aktuellen Woche, bei festem Tag mit Wochentag (z. B. „KW 47 · Fr“), bei monatlichen und selteneren Aufgaben mit Monat (z. B. „KW 44 · Okt“)','Steht eine Aufgabe doppelt an, fragt Fairloop beim Abhaken, für welche Woche es zählt','Zeitfenster pro Aufgabe, z. B. Fr–So: vorher steht „ab Fr“ im Plan','Mindestabstand zur letzten Erledigung, damit nicht Sonntag und gleich wieder Montag geputzt wird','Pro Aufgabe wählbar: offen gebliebene Woche nachholen oder mit der nächsten Erledigung abhaken'],'18.7':['Erklärvideo: Wer den Weiterempfehlungs-Link öffnet, sieht zuerst ein 1-Minuten-Video','Video auch auf der Anmeldeseite und über das Fairloop-Logo abrufbar'],'18.6':['Einrichtungsassistent für neue Haushalte: Name, Personen mit Rollen, Einladen, Funktionen mit Erklärung, Startbildschirm','Tipp auf das Fairloop-Logo: Über Fairloop, Jetzt teilen, als App installieren','Einladung mit Link teilen: Der Code wird beim Beitreten automatisch eingetragen','Als App installieren: Anleitung bzw. Button unter Einstellungen → Haushalt & Konto'],'18.5':['Fairloop weiterempfehlen: den App-Link per WhatsApp, Signal, E-Mail, SMS und mehr teilen – unter Einstellungen → Haushalt & Konto, am Ende der Führung und auf der Anmeldeseite'],'18.4':['Rollen für Personen: Elternteil, Kind oder Mitglied','Beim Abhaken und Buchen kann jeder nur noch sich selbst auswählen, Eltern zusätzlich die Kinder','Kinderprofile brauchen kein eigenes Konto, die Eltern bedienen sie'],'18.3':['Bilanz neu: „Erledigte Arbeit“ je Person für diese oder letzte Woche, Monat, Jahr oder einen frei gewählten Zeitraum – mit Zeit und Lohn je Aufgabe, Summe und auf Wunsch jeder einzelnen Erledigung','Monatsverlauf, „Erledigt im Monat/insgesamt“ und „Zeit nach Art/je Aufgabe“ entfallen dafür','Gemessene Zeiten: „Dauer anpassen“ übernimmt eine gemessene Zeit direkt oder eine selbst eingetragene','„Noch offen aus Vorwochen“ steht jetzt in der jeweiligen vergangenen Woche statt in der aktuellen','Nachbuchen: Aufgaben lassen sich in jeder vergangenen Woche nachträglich abhaken. Zeit und Lohn zählen im Monat der Buchung'],'18.2':['Ein Tipp auf eine Aufgabe im Plan zeigt, was zu tun ist – mit Schritten und Fotos. Über „Bearbeiten“ geht es in den Editor'],'18.1':['Aufgaben lassen sich direkt aus dem Plan und aus der Bilanz öffnen: auf den Namen tippen. Danach geht es zurück an dieselbe Stelle'],'18.0':['Aufgaben zeigen, wer sie angelegt und zuletzt geändert hat','Startdatum: Aufgaben können ab einem bestimmten Tag starten','Mehrere Aufgaben auf einmal ändern','Reihenfolge: Eine Aufgabe kann nach einer anderen kommen, z. B. Wischen nach Abstauben – auf Wunsch von derselben Person','Fotos bei Aufgaben als Anleitung'],'17.4':['Bilanz „Geplante Arbeit“: wählbar diese Woche, nächste Woche, 4 Wochen, bis der Zyklus komplett ist oder 52 Wochen – je Person mit allen Aufgaben und Zeiten'],'17.3':['Kalender aufgeräumt: die Punkte pro Person neben der Kalenderwoche sind entfernt, der Fortschrittsring bleibt'],'17.2':['Stundenlohn pro Person statt pro Aufgabe: unter Einstellungen → Personen. Bei der Aufgabe wird nur noch festgelegt, ob sie bezahlt wird','Plan-Updates: Zahl am Reiter „Plan“, Hinweis bei Änderungen während die App offen ist, Schild „geändert“ auch bei eigenen Änderungen (3 Tage)','Im Verlauf steht, ab wann eine Änderung gilt','Aufgaben, die durch eine Änderung wegfallen, erscheinen nicht mehr als „offen aus Vorwochen“'],'17.1':['Beim Abhaken mit Timer steht, wo man einstellt, ob die gemessene oder die geplante Zeit gutgeschrieben wird'],'17.0':['Timer-Gutschrift: Auf Wunsch zählt die gemessene oder von Hand eingetragene Zeit für Bilanz und Lohn – einstellbar unter Einstellungen → Funktionen, optional mit Obergrenze','Hinweis auf Änderungen: Im Plan steht, was sich seit deinem letzten Besuch an Aufgaben, Personen und Einstellungen geändert hat','Geänderte Aufgaben tragen das Schild „geändert“'],'16.4':['Fehler behoben: Werden die Wochentage einer Aufgabe geändert, die diese Woche schon teilweise abgehakt ist, gilt die Änderung erst ab nächster Woche','Fehler behoben: Abhaken konnte in seltenen Fällen beim Speichern scheitern','Nach dem Timer wird nur noch bei spürbarer Abweichung gefragt, ob die Dauer übernommen werden soll','Beim Stoppen des Timers steht „ich“ in der Auswahl oben'],'16.3':['Jeder kann für jeden abhaken: beim Abhaken auswählen, wer die Aufgabe erledigt hat – mit doppelter Bestätigung','Im Plan steht, wer eingetragen hat, wenn es nicht die ausführende Person war'],'16.2':['„Ab wann soll das gelten?“ kommt beim Ein- und Ausschalten von Funktionen nur noch, wenn sich dadurch die Verteilung ändert (Abwesenheit)'],'16.1':['Beim Stoppen des Timers: gemessene Zeit übernehmen, Zeit manuell eingeben oder Zeiterfassung abbrechen'],'16.0':['Wochentage pro Aufgabe: z. B. täglich nur Mo–Fr oder wöchentlich mehrmals (Mi + Sa)','Timer: Start und Stopp bei jeder Aufgabe, die gemessene Zeit lässt sich beim Abhaken korrigieren','Bilanz „Gemessene Zeiten“: geplant gegen gemessen, mit Übernahme als neue Dauer nach Bestätigung'],'15.0':['Neuer Reiter „Aufgaben“ statt „Markt“: alle Aufgaben, Tauschen und Ausschreiben an einem Ort','Ausschreiben vereinfacht: Wer zuerst mit doppelter Bestätigung übernimmt, bekommt die Aufgabe'],'14.0':['Einfacher: Bei jeder Aufgabe legst du fest, wer mitmacht und wie ausgeglichen wird. Gruppen entfallen','Anteil (z. B. Kinder 50 %) jetzt direkt bei der Person','Neu: Chat für den Haushalt','Neu: Einkaufsliste mit doppelter Bestätigung beim Abhaken'],'13.0':['Beim Ändern von Aufgaben, Gruppen, Personen und Funktionen wählst du, ab wann die Änderung gilt: sofort, nächste Woche, nächster Monat oder ab einem Tag'],'12.2':['Bereits abgehakte Aufgaben bleiben bei ihrer Person, auch wenn Einstellungen geändert werden'],'12.1':['Hinweisleiste verschwindet wieder vollständig'],'12.0':['Neues Design: hell, freundlich, mit Navigation am unteren Rand','Fortschrittsringe im Kalender zeigen, wie viel jeder Woche erledigt ist'],'11.0':['Persönlicher Zugang: Jedes Konto gehört fest zu einer Person','Man kann nur noch für sich selbst abhaken, tauschen und buchen – und für Personen ohne eigenes Konto','Der Admin ist an sein Konto gebunden, die PIN entfällt dann'],'10.0':['Funktionen ein- und ausschalten unter Einstellungen → Funktionen','Voreinstellungen „Einfach“, „Familie“ und „Alles“','Führung zeigt nur eingeschaltete Funktionen'],'9.1':['Abhaken und Buchen werden doppelt bestätigt und sind danach endgültig','Korrekturen nur noch durch den entsperrten Admin'],'9.0':['Neuer Reiter „Markt“: Tauschen und Ausschreibungen an einem Ort','Ausschreibungen: Aufgabe anbieten, annehmen oder Gegenvorschlag machen; vereinbarte Aufgaben kommen automatisch in den Plan','Neue Aufgabenart „einmalig“ mit Datum','Lohn kann vom Haushalt oder von einer Person bezahlt werden','Pro Aufgabe wählbar, ob sie für die faire Verteilung zählt'],'8.4':['Zeit oder Lohn schenken: Wer eine Aufgabe für jemand anderen erledigt, kann sich die Zeit, den Lohn oder beides nicht gutschreiben lassen'],'8.3':['Aufgaben anderer übernehmen: beim Abhaken auswählen, wer es erledigt hat','Tauschen ohne Gegenleistung: Aufgaben einfach übernehmen'],'8.2':['Die App heißt jetzt Fairloop'],'8.1':['Anonyme Nutzungsstatistik (abschaltbar unter Haushalt & Konto)','Entwicklerbereich für den Betreiber'],'8.0':['Optionale Admin-Freigabe: Änderungen an Aufgaben, Personen und Gruppen bestätigt der Admin per PIN','Feedback-Funktion für die Beta-Phase (unten auf jeder Seite)'],'7.0':['Neue, selbsterklärende Namen: Plan, Tauschen, Bilanz, Einstellungen, Gruppen','Tauschpakete: mehrere Aufgaben anbieten und mehrere gegenbieten, die Anzahl muss nicht gleich sein'],'6.2':['Impressum vervollständigt'],'6.1':['Führung und Hilfetexte an die neuen Funktionen angepasst'],'6.0':['Mehrere Gruppen mit eigenem Personenkreis','Anteil pro Person im Pool, z. B. Kinder 50 %','Teilnehmer pro Aufgabe festlegen','Abwesenheit/Urlaub: der Pool verteilt automatisch um','Flexible Zusatzaufgaben, jederzeit buchbar','Auswertung nach festen, Pool- und flexiblen Aufgaben','Bearbeiten in Unterbereiche gegliedert','Impressum, Datenschutz und „Konto löschen“'],'5.0':['Beim Start „Wer bist du?“: Die Seite zeigt zuerst deine Aufgaben','„Noch offen aus Vorwochen“ in der aktuellen Woche','Eigene Dialoge und „Rückgängig“ nach dem Abhaken','Vergangene Wochen bleiben fest, auch wenn der Plan geändert wird','Tauschangebote per WhatsApp, Signal & Co. teilen','Mitglieder verwalten, Einladungscode erneuern, Haushalt verlassen','Als App auf dem Home-Bildschirm installierbar'],'4.2':['Kalender-Export funktioniert jetzt auch auf Android','Erklärungen zum Kalender-Export und zur Anmeldung'],'4.1':['Kalender-Export: Aufgaben als Termine in den iPhone- oder Google-Kalender übernehmen','Hinweis zum Einladungscode auf der Anmeldeseite'],'4.0':['Geldkonto pro Person mit Stundenlohn je Aufgabe','Verdienst-Grafik nach Woche, Monat oder Jahr','Logbuch für Änderungen an Aufgaben und Personen','Führung durch die Funktionen (Fragezeichen oben)','Sicherung herunterladen und einspielen']};
 const eur=v=>(Math.round((+v||0)*100)/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 const r2=v=>Math.round(v*100)/100;
 const GIFT_LABEL={time:'Zeit geschenkt',money:'Lohn geschenkt',both:'Zeit und Lohn geschenkt'};
@@ -375,17 +415,16 @@ const FEATURES=[
  ['timer','Timer','Start und Stopp bei Aufgaben, gemessene Zeiten in der Bilanz.'],
  ['away','Abwesenheit','Urlaub eintragen, die anderen übernehmen automatisch.'],
  ['swap','Tauschen','Aufgabenpakete untereinander tauschen.'],
- ['jobs','Ausschreibungen','Neue Aufgaben mit Dauer und Lohn aushandeln.'],
  ['money','Geldkonto und Lohn','Stundenlohn für Aufgaben, Kontostände und Auszahlungen.'],
  ['admin','Admin-Freigabe','Ein Admin bestätigt Änderungen per PIN.'],
  ['cal','Kalender-Export','Termine in den Handykalender übernehmen.'],
  ['stats','Ausführliche Bilanz','In „Erledigte Arbeit“ zusätzlich jede einzelne Erledigung mit Datum.'],
  ['log','Verlauf','Liste aller Änderungen.']
 ];
-const FEATURE_INFO={shop:'Eine gemeinsame Einkaufsliste für alle. Jeder trägt ein, was fehlt, und wer einkauft, hakt ab. Die Liste bekommt einen eigenen Reiter unten.',chat:'Ein Chat nur für euren Haushalt, direkt in der App. Praktisch, wenn ihr keine eigene WhatsApp-Gruppe habt oder Haushaltsthemen getrennt halten wollt.',flex:'Für Aufgaben ohne festen Termin, zum Beispiel Altglas wegbringen oder Auto waschen. Wer sie erledigt, bucht sie und bekommt die Zeit gutgeschrieben.',timer:'Bei einer Aufgabe auf Start und Stopp tippen. Die gemessene Zeit erscheint in der Bilanz und hilft, die geplante Dauer realistisch anzupassen. Auf Wunsch zählt sie auch für Lohn und Fairness.',away:'Urlaub, Klassenfahrt oder Krankheit eintragen. In dieser Zeit bekommt die Person keine Aufgaben, die anderen übernehmen automatisch, und später wird fair ausgeglichen.',swap:'Aufgaben untereinander tauschen: Du bietest zum Beispiel „Bad putzen“ an und bekommst dafür „Müll rausbringen“. Der Plan ändert sich erst, wenn beide zustimmen.',jobs:'Eine neue oder ungeliebte Aufgabe ausschreiben, mit Dauer und auf Wunsch Lohn. Die anderen können annehmen oder einen Gegenvorschlag machen.',money:'Jede Person kann einen Stundenlohn bekommen, zum Beispiel als Taschengeld für Kinder. Erledigte Aufgaben füllen das Geldkonto, Auszahlungen werden eingetragen. Zeit und Lohn lassen sich auch verschenken.',admin:'Eine Person, zum Beispiel ein Elternteil, gibt Änderungen an Aufgaben, Personen und Gruppen frei. Alle anderen können nur Vorschläge machen. Abhaken und Tauschen bleiben frei. Eingerichtet wird der Admin danach unter Einstellungen.',cal:'Die eigenen Aufgaben als Termine in den Kalender des Handys übernehmen, zum Beispiel in den Apple- oder Google-Kalender, auf Wunsch mit Erinnerung.',stats:'In der Bilanz zusätzlich jede einzelne Erledigung mit Datum, Zeit und Lohn. Gut für eine genaue Abrechnung.',log:'Eine Liste aller Änderungen: wer wann eine Aufgabe, Person oder Einstellung geändert hat.'};
+const FEATURE_INFO={shop:'Eine gemeinsame Einkaufsliste für alle. Jeder trägt ein, was fehlt, und wer einkauft, hakt ab. Die Liste bekommt einen eigenen Reiter unten.',chat:'Ein Chat nur für euren Haushalt, direkt in der App. Praktisch, wenn ihr keine eigene WhatsApp-Gruppe habt oder Haushaltsthemen getrennt halten wollt.',flex:'Für Aufgaben ohne festen Termin, zum Beispiel Altglas wegbringen oder Auto waschen. Wer sie erledigt, bucht sie und bekommt die Zeit gutgeschrieben.',timer:'Bei einer Aufgabe auf Start und Stopp tippen. Die gemessene Zeit erscheint in der Bilanz und hilft, die geplante Dauer realistisch anzupassen. Auf Wunsch zählt sie auch für Lohn und Fairness.',away:'Urlaub, Klassenfahrt oder Krankheit eintragen. In dieser Zeit bekommt die Person keine Aufgaben, die anderen übernehmen automatisch, und später wird fair ausgeglichen.',swap:'Aufgaben untereinander tauschen: Du bietest zum Beispiel „Bad putzen“ an und bekommst dafür „Müll rausbringen“. Der Plan ändert sich erst, wenn beide zustimmen.',money:'Jede Person kann einen Stundenlohn bekommen, zum Beispiel als Taschengeld für Kinder. Erledigte Aufgaben füllen das Geldkonto, Auszahlungen werden eingetragen. Zeit und Lohn lassen sich auch verschenken.',admin:'Eine Person, zum Beispiel ein Elternteil, gibt Änderungen an Aufgaben, Personen und Gruppen frei. Alle anderen können nur Vorschläge machen. Abhaken und Tauschen bleiben frei. Eingerichtet wird der Admin danach unter Einstellungen.',cal:'Die eigenen Aufgaben als Termine in den Kalender des Handys übernehmen, zum Beispiel in den Apple- oder Google-Kalender, auf Wunsch mit Erinnerung.',stats:'In der Bilanz zusätzlich jede einzelne Erledigung mit Datum, Zeit und Lohn. Gut für eine genaue Abrechnung.',log:'Eine Liste aller Änderungen: wer wann eine Aufgabe, Person oder Einstellung geändert hat.'};
 const PRESETS={standard:{label:'Standard',desc:'Die Grundeinstellung: Plan, Aufgaben tauschen, Einkaufsliste und Kalender. Alles Weitere lässt sich jederzeit einschalten.',on:['shop','swap','cal']},einfach:{label:'Einfach',desc:'Nur das Nötigste: Aufgaben verteilen und abhaken.',on:[]},familie:{label:'Familie',desc:'Dazu Einkaufsliste, Chat, Abwesenheit, Tauschen, Geldkonto und Kalender-Export.',on:['shop','chat','away','swap','money','cal']},alles:{label:'Alles',desc:'Alle Funktionen.',on:FEATURES.map(f=>f[0])}};
 function presetFeatures(k){const on=(PRESETS[k]||PRESETS.alles).on,o={};FEATURES.forEach(([f])=>o[f]=on.includes(f));return o}
-function F(k){if(k==='groups')return false;return !plan||!plan.features||plan.features[k]!==false}
+function F(k){if(k==='groups'||k==='jobs')return false;return !plan||!plan.features||plan.features[k]!==false}
 const TAB_ICON={shop:'<svg viewBox="0 0 24 24"><path d="M4 5h2l2 10h10l2-7H7.2"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>',chat:'<svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>',week:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',swap:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17"/></svg>',stats:'<svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>',edit:'<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'};
 function weekPct(i,ids){let tot=0,done=0;assign(i).forEach(x=>{if(!ids.includes(x.p))return;keysFor(x.t).forEach(k=>{tot++;if(rec(i,k))done++})});return tot?done/tot:null}
 function ring(i,ids,label){
@@ -672,7 +711,6 @@ function startHousehold(){
  unsubs.push(H().collection('timers').onSnapshot(qs=>{const o={};qs.forEach(d=>{o[d.id]=d.data()});timers=o;if(plan)softRender()},e=>console.error(e)));
  unsubs.push(H().collection('photoMeta').onSnapshot(qs=>{phMeta=qs.docs.map(d=>Object.assign({id:d.id},d.data()));if(plan)softRender()},e=>console.error(e)));
  unsubs.push(H().collection('shop').onSnapshot(qs=>{shop=qs.docs.map(d=>Object.assign({id:d.id},d.data()));if(plan)softRender()},e=>console.error(e)));
- unsubs.push(H().collection('market').onSnapshot(qs=>{jobs=qs.docs.map(d=>Object.assign({id:d.id},d.data()));if(plan)softRender()},e=>console.error(e)));
  unsubs.push(H().collection('swaps').onSnapshot(qs=>{swaps=qs.docs.map(d=>normSwap(Object.assign({id:d.id},d.data())));if(plan)softRender()},e=>console.error(e)));
  unsubs.push(H().collection('payouts').onSnapshot(qs=>{payouts=qs.docs.map(d=>Object.assign({id:d.id},d.data()));if(plan)softRender()},e=>console.error(e)));
  unsubs.push(H().collection('proposals').orderBy('ts','desc').limit(60).onSnapshot(qs=>{proposals=qs.docs.map(d=>Object.assign({id:d.id},d.data()));if(plan)softRender()},e=>console.error(e)));
@@ -722,9 +760,10 @@ $('#ttl').textContent=plan&&plan.name&&mode==='app'?plan.name:'Fairloop';documen
  const n=swapTodo();
  const mk=true;if(tab==='shop'&&!F('shop'))tab='week';if(tab==='chat'&&!F('chat'))tab='week';
  const nShop=shop.filter(x=>x.status==='open').length,nChat=chatUnread();if(tab==='chat')markChatRead();
- const nPlan=unseenLogs().length;const tabsN=2+(F('shop')?1:0)+(F('chat')?1:0)+2;
- let h=`<div class="tabs${tabsN>5?' many':''}">${[['week','Plan'+(nPlan&&tab!=='week'?`<sup>${nPlan}</sup>`:'')],['swap','Aufgaben'+(n?`<sup>${n}</sup>`:'')],...(F('shop')?[['shop','Einkauf'+(nShop?`<sup class="soft">${nShop}</sup>`:'')]]:[]),...(F('chat')?[['chat','Chat'+(nChat&&tab!=='chat'?`<sup>${nChat}</sup>`:'')]]:[]),['stats','Bilanz'],['edit','Einstellungen']].map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}" ${tab===k?'aria-current="page"':''} aria-label="${l.replace(/<sup[^>]*>.*<\/sup>/,'')}"><span class="ic">${TAB_ICON[k]}${(l.match(/<sup[^>]*>.*<\/sup>/)||[''])[0]}</span><span class="lbl">${l.replace(/<sup[^>]*>.*<\/sup>/,'')}</span></button>`).join('')}</div>`;
- h+=tab==='week'?viewWeek():tab==='swap'?viewSwap():tab==='shop'?viewShop():tab==='chat'?viewChat():tab==='stats'?viewStats():viewEdit();
+ const nPlan=unseenLogs().length;const tabsN=1+(F('shop')?1:0)+(F('chat')?1:0)+2;
+ let h=`<div class="tabs${tabsN>5?' many':''}">${[['week','Plan'+(nPlan&&tab!=='week'?`<sup>${nPlan}</sup>`:'')],...(F('shop')?[['shop','Einkauf'+(nShop?`<sup class="soft">${nShop}</sup>`:'')]]:[]),...(F('chat')?[['chat','Chat'+(nChat&&tab!=='chat'?`<sup>${nChat}</sup>`:'')]]:[]),['stats','Bilanz'],['edit','Einstellungen'+(n&&tab!=='swap'?`<sup>${n}</sup>`:'')]].map(([k,l])=>{const on=tab===k||(k==='edit'&&tab==='swap');return `<button data-a="tab" data-v="${k}" class="${on?'on':''}" ${on?'aria-current="page"':''} aria-label="${l.replace(/<sup[^>]*>.*<\/sup>/,'')}"><span class="ic">${TAB_ICON[k]}${(l.match(/<sup[^>]*>.*<\/sup>/)||[''])[0]}</span><span class="lbl">${l.replace(/<sup[^>]*>.*<\/sup>/,'')}</span></button>`}).join('')}</div>`;
+ document.body.classList.toggle('bigcal',!!calShown());document.body.classList.toggle('bigland',!!calShown()&&isLand());
+ h+=tab==='week'?(calShown()?viewBigCal():viewWeek()):tab==='swap'?viewSwap():tab==='shop'?viewShop():tab==='chat'?viewChat():tab==='stats'?viewStats():viewEdit();
  if(tab!=='chat')h+=`<p class="muted small" style="text-align:center;margin-top:28px">Fairloop Beta ${APP_VERSION} · <button class="link" style="font-size:13px" data-a="fbOpen">Feedback geben</button></p>`;
  const mt=F('timer')&&myTimer();if(mt){const ms=tmrMs(mt);h=`<div class="banner tbar"><span>⏱</span><span class="sp"><b>${esc(mt.n)}</b> · <span class="clk" data-tmr>${fmtClock(ms)}</span>${mt.since?'':' <span class="muted small">pausiert</span>'}${ms>3*3600e3?'<br><span class="small" style="color:var(--red)">Läuft seit über 3 Stunden – vergessen?</span>':''}</span><button class="btn sm" data-a="tPause">${mt.since?'Pause':'Weiter'}</button><button class="btn sm pri" data-a="tStop">Stopp</button><button class="icon" data-a="tDiscard" aria-label="Messung verwerfen">✕</button></div>`+h}
  if(newVer)h=`<div class="banner"><span class="sp">Version ${esc(newVer)} ist verfügbar. Deine Daten bleiben erhalten.</span><button class="btn sm pri" data-a="reload">Neu laden</button></div>`+h;
@@ -805,7 +844,7 @@ function viewWeekByTask(i,a){
   
   h+=`</div></div>`;
  });
- return h+`</div><div class="muted small" style="margin:-4px 2px 12px">Eigene Aufgaben kannst du mit „Tauschen“ anbieten und direkt per WhatsApp, Signal & Co. Bescheid geben. Gegenangebote kommen unter „Aufgaben“ an.</div>`;
+ return h+`</div><div class="muted small" style="margin:-4px 2px 12px">Tippe auf eine Aufgabe, um sie zu bearbeiten, abzugeben oder zu teilen. Angebote der anderen erscheinen oben im Plan. Querformat zeigt den Kalender.</div>`;
 }
 function foldBox(html,open){if(!html)return '';return html.replace(/^<div class="box([^"]*)"([^>]*)><div class="ph">([\s\S]*?)<\/div>/,(m,c,a,inner)=>`<details class="box${c} fold"${a}${open?' open':''}><summary class="ph">${inner}</summary>`).replace(/<\/div>\s*$/,'</details>')}
 function viewMonthBox(){
@@ -824,9 +863,98 @@ function viewMonthBox(){
  h+=`</table><div class="legend"><span><i class="dot" style="background:var(--green)"></i>alles erledigt</span><span><i class="dot" style="background:var(--acc)"></i>diese Woche</span><span><i class="dot" style="background:var(--red)"></i>noch offen</span><span><i class="dot" style="background:var(--grey)"></i>kommt noch</span></div>${F('cal')||isNative()?`<div style="margin-top:10px"><button class="btn sm" data-a="calOpen">${isNative()?'Erinnerungen & iPhone-Kalender':'Im Kalender eintragen'}</button></div>${calOpen?(isNative()?viewNative():viewCal()):''}`:''}</div>`;
  return h;
 }
+/* Großer Kalender: Woche, Monat, Jahr – öffnet sich im Querformat oder über den Button im Plan */
+let bigCal=false,calV=(()=>{try{return localStorage.getItem('fl_calv')||'month'}catch(e){return 'month'}})(),calD=new Date();
+const LQ=window.matchMedia?matchMedia('(orientation: landscape) and (max-height: 560px)'):null;
+function isLand(){return !!(LQ&&LQ.matches)}
+if(LQ){const f=()=>{if(mode==='app'&&plan&&!edit&&!bulk&&!compose)render()};LQ.addEventListener?LQ.addEventListener('change',f):LQ.addListener(f)}
+function calShown(){return tab==='week'&&mode==='app'&&!!plan&&plan.people.length&&(bigCal||isLand())}
+function weekEvents(i){
+ const out={days:[[],[],[],[],[],[],[]],free:[]};if(i<0)return out;
+ const nw=nowWeek(),mon=weekMon(i),t0=iso(new Date());
+ assign(i).forEach(x=>{if(sel!=='all'&&x.p!==sel)return;const t=x.t,dd=tDays(t),multi=isMulti(t);
+  const put=(k,key)=>{const r=rec(i,key);let day=k;if(r&&r.t){const dk=Math.round((day0(parseD(String(r.t)))-mon)/DAY);if(dk>=0&&dk<7)day=dk}
+   const ev={t,p:x.p,i,key,done:!!r};
+   if(day==null){ev.st=r?'done':i<nw?'late':i===nw?'open':'soon';out.free.push(ev);return}
+   const ds=iso(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+day));ev.st=r?'done':ds<t0?'late':ds===t0?'today':'soon';out.days[day].push(ev)};
+  if(multi)dd.forEach(k=>put(k,t.id+'_'+k));
+  else put(dd.length?dd[0]:hasWin(t)?t.win[0]:null,t.id);
+ });
+ return out;
+}
+function cevHtml(ev){const pi=sel==='all'&&plan.people.length>1?`<span class="pi">${esc(pname(ev.p))}</span>`:'';return `<button class="cev s-${ev.st}" style="--pc:${pcol(ev.p)}" data-a="tview" data-v="${ev.t.id}" data-w="${ev.i}" data-p="${ev.p}" data-k="${ev.key}" title="${esc(ev.t.name)} · ${esc(pname(ev.p))}">${ev.done?'✓ ':''}${esc(ev.t.name)}${pi}</button>`}
+function viewBigCal(){
+ const d=calD,y=d.getFullYear(),m=d.getMonth();let title='';
+ if(calV==='week'){const mo=mondayOf(d),su=new Date(mo.getFullYear(),mo.getMonth(),mo.getDate()+6);title='KW '+isoWeek(mo)+' · '+fmtDate(mo)+' – '+fmtDate(su)+su.getFullYear()}
+ else if(calV==='month')title=MONTHS[m]+' '+y;else title=String(y);
+ let h=`<div class="bc-head"><button class="icon" data-a="bcNav" data-v="-1" aria-label="Zurück">‹</button><h3>${title}</h3><button class="icon" data-a="bcNav" data-v="1" aria-label="Weiter">›</button><div class="seg">${[['week','Woche'],['month','Monat'],['year','Jahr']].map(([k,l])=>`<button data-a="bcView" data-v="${k}" class="${calV===k?'on':''}">${l}</button>`).join('')}</div><button class="btn sm" data-a="bcToday">Heute</button><button class="btn sm pri" data-a="new">＋ Neue Aufgabe</button>${bigCal&&!isLand()?'<button class="btn sm" data-a="bigCalClose">Liste</button>':''}</div>`;
+ h+=chips();
+ const today=iso(new Date());
+ if(calV==='week'){
+  const mo=mondayOf(d),i=weekIdx(mo),E=weekEvents(i);
+  if(E.free.length)h+=`<div class="box" style="padding:8px"><div class="muted small" style="margin-bottom:2px">Diese Woche, ohne festen Tag</div><div style="display:flex;flex-wrap:wrap;gap:0 8px">${E.free.map(ev=>`<span style="min-width:140px;flex:1 1 160px">${cevHtml(ev)}</span>`).join('')}</div></div>`;
+  h+=`<table class="bc wv"><tr>${WD.map((w,k)=>{const x=new Date(mo.getFullYear(),mo.getMonth(),mo.getDate()+k);return `<th>${w} ${fmtDate(x)}</th>`}).join('')}</tr><tr>`;
+  for(let k=0;k<7;k++){const x=new Date(mo.getFullYear(),mo.getMonth(),mo.getDate()+k);h+=`<td class="${iso(x)===today?'today':''}" style="height:160px">${E.days[k].map(cevHtml).join('')||''}</td>`}
+  h+=`</tr></table>`;
+ }else if(calV==='month'){
+  const first=new Date(y,m,1),last=new Date(y,m+1,0);let mo=mondayOf(first);
+  h+=`<table class="bc"><tr><th style="width:${isLand()?'15%':'11%'}">KW</th>${WD.map(w=>`<th>${w}</th>`).join('')}</tr>`;
+  while(mo<=last){const i=weekIdx(mo),E=weekEvents(i),MAX=3;
+   h+=`<tr><td class="kw"><button class="link" style="font-size:11px;padding:0" data-a="bcWeek" data-v="${iso(mo)}">KW ${isoWeek(mo)}</button>${E.free.slice(0,4).map(cevHtml).join('')}${E.free.length>4?`<button class="cev more" data-a="bcWeek" data-v="${iso(mo)}">+${E.free.length-4} weitere</button>`:''}</td>`;
+   for(let k=0;k<7;k++){const x=new Date(mo.getFullYear(),mo.getMonth(),mo.getDate()+k),ev=E.days[k].slice().sort((a,b)=>(a.t.iv==='daily')-(b.t.iv==='daily')||(a.st==='late'?-1:0)-(b.st==='late'?-1:0));
+    h+=`<td class="${x.getMonth()!==m?'out':''} ${iso(x)===today?'today':''}"><span class="dn">${x.getDate()}</span>${ev.slice(0,MAX).map(cevHtml).join('')}${ev.length>MAX?`<button class="cev more" data-a="bcWeek" data-v="${iso(x)}">+${ev.length-MAX} weitere</button>`:''}</td>`}
+   h+=`</tr>`;mo=new Date(mo.getFullYear(),mo.getMonth(),mo.getDate()+7)}
+  h+=`</table>`;
+ }else{
+  const cache={},st=x=>{const mo=mondayOf(x),i=weekIdx(mo);const E=cache[i]||(cache[i]=weekEvents(i)),k=Math.round((day0(x)-mo)/DAY),ev=E.days[k];if(!ev.length)return '';if(ev.some(e=>e.st==='late'))return 'late';if(ev.every(e=>e.done))return 'done';return iso(x)<=today?'open':'soon'};
+  h+=`<div class="yr">`;
+  for(let mm=0;mm<12;mm++){const first=new Date(y,mm,1),last=new Date(y,mm+1,0);let mo=mondayOf(first);
+   h+=`<div class="box"><h4><button class="link" style="padding:0;font-size:13px;font-weight:700" data-a="bcMonth" data-v="${mm}">${MONTHS[mm]}</button></h4><table class="ym"><tr>${WD.map(w=>`<th>${w[0]}</th>`).join('')}</tr>`;
+   while(mo<=last){h+='<tr>';for(let k=0;k<7;k++){const x=new Date(mo.getFullYear(),mo.getMonth(),mo.getDate()+k);if(x.getMonth()!==mm){h+='<td class="x"></td>';continue}const c=st(x);h+=`<td class="${c?'y-'+c:''} ${iso(x)===today?'today':''}" data-a="bcWeek" data-v="${iso(x)}">${x.getDate()}</td>`}h+='</tr>';mo=new Date(mo.getFullYear(),mo.getMonth(),mo.getDate()+7)}
+   h+=`</table></div>`}
+  h+=`</div><div class="bc-leg"><span><i style="background:color-mix(in srgb,var(--green) 30%,transparent)"></i>alles erledigt</span><span><i style="background:color-mix(in srgb,var(--red) 30%,transparent)"></i>überfällig</span><span><i style="background:var(--accs)"></i>heute offen</span><span><i style="background:var(--chip)"></i>geplant</span></div>`;
+ }
+ if(calV!=='year')h+=`<div class="bc-leg"><span><i style="background:var(--acc)"></i>Farbe = Person</span><span><i style="background:color-mix(in srgb,var(--red) 30%,transparent)"></i>überfällig</span><span>✓ erledigt</span><span>Aufgabe antippen: Details, Abhaken, Abgeben, Teilen, Bearbeiten</span></div>`;
+ return h;
+}
+function bcNav(dir){const d=calD;calD=calV==='week'?new Date(d.getFullYear(),d.getMonth(),d.getDate()+7*dir):calV==='month'?new Date(d.getFullYear(),d.getMonth()+dir,1):new Date(d.getFullYear()+dir,0,1)}
+/* Wischen: links/rechts zwischen Reitern und Unterreitern der Einstellungen, im Kalender zwischen Zeiträumen */
+function swipeSeq(){return [['week'],...(F('shop')?[['shop']]:[]),...(F('chat')?[['chat']]:[]),['stats'],...editTabs().map(x=>['edit',x[0]])]}
+function swipeCur(){return tab==='edit'||tab==='swap'?'edit:'+curEtab():tab}
+function swipeGo(dir){
+ if(calShown()){bcNav(dir);render();return true}
+ const seq=swipeSeq(),keys=seq.map(x=>x.join(':')),k=keys.indexOf(swipeCur()),n=k+dir;
+ if(k<0||n<0||n>=seq.length)return false;
+ const [t,e]=seq[n];
+ if(t==='edit')goEtab(e);else{tab=t;edit=null;bulk=null;compose=null;editFrom=null;poolEdit=null;persist()}
+ render();window.scrollTo(0,0);return true;
+}
+(function(){let sx=0,sy=0,st=0,ok=false;
+ document.addEventListener('touchstart',e=>{ok=false;if(e.touches.length!==1||mode!=='app'||!plan)return;const t=e.target;
+  if(document.getElementById('sheet')||($('#dlg')&&$('#dlg').style.display!=='none'&&$('#dlg').innerHTML)||edit||bulk||compose||act||legal||fb||wiz||tour!==null)return;
+  if(t.closest('input,textarea,select,.chips,.seg,.tw,.hist,.chatbar,.tour,.phov,.qrov,.days'))return;
+  if(!t.closest('#app'))return;
+  sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();ok=true},{passive:true});
+ document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const c=e.changedTouches[0],dx=c.clientX-sx,dy=c.clientY-sy;
+  if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6)return;
+  const dir=dx<0?1:-1;if(swipeGo(dir)){const a=$('#app');a.classList.remove('swl','swr');void a.offsetWidth;a.classList.add(dir>0?'swl':'swr')}},{passive:true});
+})();
+function viewOffers(){
+ if(!me)return '';
+ const rows=[];
+ openSwaps().forEach(s=>{
+  if(s.from===me){if(s.offers.length)rows.push(`<div class="ti"><span class="dot" style="background:${pcol(me)}"></span><span class="sp small">${s.offers.length} Gegenangebot${s.offers.length>1?'e':''} zu deinem Tauschangebot</span><button class="btn sm pri" data-a="etab" data-v="swapx">Ansehen</button></div>`);return}
+  const what=esc(itemsText(s.items));
+  if(s.kind==='give')rows.push(`<div class="ti"><span class="dot" style="background:${pcol(s.from)}"></span><span class="sp small"><b>${esc(pname(s.from))}</b> gibt ab: ${what}</span><button class="btn sm pri" data-a="takeGive" data-s="${s.id}">Übernehmen</button></div>`);
+  else if(s.kind==='ask'){if(s.owner===me)rows.push(`<div class="ti"><span class="dot" style="background:${pcol(s.from)}"></span><span class="sp small"><b>${esc(pname(s.from))}</b> möchte übernehmen: ${what}</span><button class="btn sm pri" data-a="askAnswer" data-s="${s.id}">Antworten</button></div>`)}
+  else if(F('swap')&&!s.offers.some(o=>o.by===me))rows.push(`<div class="ti"><span class="dot" style="background:${pcol(s.from)}"></span><span class="sp small"><b>${esc(pname(s.from))}</b> bietet zum Tausch: ${what}</span><button class="btn sm" data-a="etab" data-v="swapx">Ansehen</button></div>`);
+ });
+ return rows.length?`<div class="box"><h3 style="margin:0 0 4px">Angebote</h3>${rows.join('')}</div>`:'';
+}
 function viewWeek(){
  if(!plan.people.length)return `<div class="box">Leg unter <b>Einstellungen → Personen</b> zuerst die Personen eures Haushalts an. Danach verteilt die Seite die Aufgaben automatisch. Beispielaufgaben sind schon angelegt und lassen sich unter Einstellungen → Aufgaben anpassen.</div>`;
  let h=viewChanges();
+ h+=viewOffers();
  h+=viewToday();
 
  const i=curWeek,mon=weekMon(i),sun=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6),w=wid(i),nw=nowWeek(),L=lockedSet(),M=doneMap(),t0=day0();
@@ -835,6 +963,7 @@ function viewWeek(){
  if(i<0){const s=parseD(plan.start);return h+`<div class="box muted">Der Plan startet am ${fmtDate(s)}${s.getFullYear()}.</div>`}
  const a=assign(i),ppl=plan.people.filter(p=>sel==='all'||p.id===sel);
  h+=chips()+viewWeekByTask(i,a);
+ h+=`<div class="row" style="margin:-2px 0 14px;flex-wrap:wrap"><button class="btn pri" data-a="new">＋ Neue Aufgabe</button><button class="btn" data-a="bigCal">📅 Kalender</button></div>`;
  if(false)ppl.forEach(p=>{
   const mine=chainOrder(a.filter(x=>x.p===p.id)),s=status(i,p.id),tot=mine.reduce((n,x)=>n+weekMin(x.t),0);
   h+=`<div class="box pbox" style="--pc:${p.color}"><div class="ph"><span class="dot" style="background:${p.color}"></span><h3>${esc(p.name)}</h3><span class="muted small">${fmtMin(tot)}</span>${isAway(p.id,i)?'<span class="tag">abwesend</span>':''}<span class="sp"></span>${s?`<span class="badge ${s}">${s==='done'?'erledigt':s==='open'?'offen':'kommt noch'}</span>`:''}</div>`;
@@ -865,14 +994,11 @@ function viewWeek(){
  return h;
 }
 function viewSwap(){
- if(mkTab==='swap'&&!F('swap'))mkTab='list';if(mkTab==='jobs'&&!F('jobs'))mkTab='list';
- const nj=jobsTodo(),ns=me?openSwaps().filter(s=>s.from===me&&s.offers.length).length:0;
- let h='';
- if(F('swap')||F('jobs'))h+=`<div class="seg" style="margin-top:4px"><button data-a="mkTab" data-v="list" class="${mkTab==='list'?'on':''}">Alle Aufgaben</button>${F('swap')?`<button data-a="mkTab" data-v="swap" class="${mkTab==='swap'?'on':''}">Tauschen${ns?' ('+ns+')':''}</button>`:''}${F('jobs')?`<button data-a="mkTab" data-v="jobs" class="${mkTab==='jobs'?'on':''}">Ausschreiben${nj?' ('+nj+')':''}</button>`:''}</div>`;
+ if(mkTab!=='swap'||!F('swap'))mkTab='list';
+ let h=edit||bulk||compose?'':editChipsHtml();
  if(mkTab==='list')return h+(edit?viewEditor():bulk?viewBulk():viewTaskList());
- if(!me)return h+`<div class="box"><div class="small">Bevor du tauschen oder ausschreiben kannst, verknüpfe dein Konto mit deiner Person.</div><button class="btn pri sm" style="margin-top:8px" data-a="pickMe">Profil wählen</button></div>`;
+ if(!me)return h+`<div class="box"><div class="small">Bevor du tauschen kannst, verknüpfe dein Konto mit deiner Person.</div><button class="btn pri sm" style="margin-top:8px" data-a="pickMe">Profil wählen</button></div>`;
  if(!plan.people.length)return h;
- if(mkTab==='jobs')return h+viewJobs();
  if(compose)return h+viewComposer();
  h+=`<div style="margin-top:12px"><button class="btn pri" data-a="swapNew">Neues Tauschangebot</button></div>`;
  const open=openSwaps().sort((a,b)=>a.w.localeCompare(b.w));
@@ -984,10 +1110,16 @@ function viewDone(){
  return h+`<div class="muted small" style="margin-top:6px">Zusammen: ${fmtMin(all)}${showE?', Lohn '+eur(allE):''}. Auf einen Namen tippen zeigt alle Aufgaben mit Zeit${showE?' und Lohn':''}.</div></div>`;
 }
 function whoLabel(t){return t.person&&person(t.person)?`<span class="small">${esc(person(t.person).name)}</span>`:'<span class="tag">Gruppe</span>'}
+function editTabs(){
+ const nOpen=proposals.filter(p=>p.status==='open').length,ns=swapTodo();
+ return [['tasks','Aufgaben'],...(F('swap')?[['swapx','Tauschen'+(ns?' ('+ns+')':'')]]:[]),...(F('groups')?[['pools','Gruppen']]:[]),['people','Personen'],['feat','Funktionen'],['house','Haushalt & Konto'],...(adminOn()?[['approve','Freigaben'+(nOpen?' ('+nOpen+')':'')]]:[]),...(F('log')?[['log','Verlauf']]:[])];
+}
+function curEtab(){return tab==='swap'?(mkTab==='swap'?'swapx':'tasks'):editTab}
+function editChipsHtml(){const c=curEtab();return `<div class="chips etabs">${editTabs().map(([k,l])=>`<button class="chip ${c===k?'on':''}" data-a="etab" data-v="${k}">${l}</button>`).join('')}</div>`}
+function goEtab(v){edit=null;bulk=null;compose=null;editFrom=null;poolEdit=null;awayFor=null;if(v==='tasks'){tab='swap';mkTab='list'}else if(v==='swapx'){tab='swap';mkTab='swap'}else{tab='edit';editTab=v}persist()}
 function viewEdit(){
- const nOpen=proposals.filter(p=>p.status==='open').length,tabs=[...(F('groups')?[['pools','Gruppen']]:[]),['people','Personen'],['feat','Funktionen'],['house','Haushalt & Konto'],...(adminOn()?[['approve','Freigaben'+(nOpen?' ('+nOpen+')':'')]]:[]),...(F('log')?[['log','Verlauf']]:[])];
- if(!tabs.some(x=>x[0]===editTab))editTab='people';
- let h=`<div class="chips">${tabs.map(([k,l])=>`<button class="chip ${editTab===k?'on':''}" data-a="etab" data-v="${k}">${l}</button>`).join('')}</div>`;
+ if(!editTabs().some(x=>x[0]===editTab)||editTab==='tasks'||editTab==='swapx')editTab='people';
+ let h=editChipsHtml();
  if(editTab==='approve'&&!adminOn())editTab='people';
  h+=adminBanner();
  return h+(editTab==='feat'?viewFeatures():editTab==='approve'?viewApprovals():editTab==='pools'?viewPools():editTab==='people'?viewPeople():editTab==='house'?viewHouse():editTab==='log'?viewLog():viewTaskList());
@@ -998,9 +1130,9 @@ function viewTaskList(){
  const groups=[['Feste Person',t=>t.mode==='fix'],['Verteilt',t=>t.mode==='pool'],...(F('flex')?[['Bei Bedarf, jederzeit buchbar',t=>t.mode==='flex']]:[])];
  let h='';
  groups.forEach(([l,f])=>{const list=plan.tasks.filter(f);if(!list.length)return;
-  h+=`<h2>${esc(l)}</h2><div class="box">`+list.map(t=>`<div class="ti"><div class="sp"><b>${esc(t.name)}</b>${chgTag(t.id)}<div class="muted small">${t.min} Min${t.mode==='flex'?'':', '+(IV[t.iv]||IV.weekly).label+(t.iv==='once'&&t.date?' ('+fmtD(t.date)+')':'')+(daysTxt(t)?' ('+daysTxt(t)+')':'')+(winTxt(t)?' ('+winTxt(t)+')':'')+(gapOf(t)?', mind. '+gapOf(t)+' Tage Abstand':'')+(regSingle(t)&&t.catchup==='add'?', wird nachgeholt':'')}${F('money')&&+t.wage>0?', bezahlt':''} · ${esc(partsLabel(t))}${t.mode==='pool'?' · '+FAIR_LABEL[t.fair]:t.fair==='none'?' · zählt nicht für Fairness':''}${t.sd&&!['need','once'].includes(t.iv)?' · ab '+fmtD(t.sd):''}${t.after&&taskById(t.after)?' · nach '+esc(taskById(t.after).name):''}${plan.tasks.filter(x=>x.after===t.id).length?' · danach: '+plan.tasks.filter(x=>x.after===t.id).map(x=>esc(x.name)).join(', '):''}${photosOf(t.id).length?' · 📷 '+photosOf(t.id).length:''}${whoLine(t)?`<br>${esc(whoLine(t))}`:''}</div></div><button class="btn sm" data-a="edit" data-v="${t.id}">Ändern</button></div>`).join('')+`</div>`});
+  h+=`<h2>${esc(l)}</h2><div class="box">`+list.map(t=>`<div class="ti"><div class="sp"><button class="tname" data-a="tview" data-v="${t.id}"><b>${esc(t.name)}</b></button>${chgTag(t.id)}<div class="muted small">${t.min} Min${t.mode==='flex'?'':', '+(IV[t.iv]||IV.weekly).label+(t.iv==='once'&&t.date?' ('+fmtD(t.date)+')':'')+(daysTxt(t)?' ('+daysTxt(t)+')':'')+(winTxt(t)?' ('+winTxt(t)+')':'')+(gapOf(t)?', mind. '+gapOf(t)+' Tage Abstand':'')+(regSingle(t)&&t.catchup==='add'?', wird nachgeholt':'')}${F('money')&&+t.wage>0?', bezahlt':''} · ${esc(partsLabel(t))}${t.mode==='pool'?' · '+FAIR_LABEL[t.fair]:t.fair==='none'?' · zählt nicht für Fairness':''}${t.sd&&!['need','once'].includes(t.iv)?' · ab '+fmtD(t.sd):''}${t.after&&taskById(t.after)?' · nach '+esc(taskById(t.after).name):''}${plan.tasks.filter(x=>x.after===t.id).length?' · danach: '+plan.tasks.filter(x=>x.after===t.id).map(x=>esc(x.name)).join(', '):''}${photosOf(t.id).length?' · 📷 '+photosOf(t.id).length:''}${whoLine(t)?`<br>${esc(whoLine(t))}`:''}</div></div><button class="btn sm" data-a="edit" data-v="${t.id}">Bearbeiten</button></div>`).join('')+`</div>`});
  if(!plan.tasks.length)h+=`<div class="box muted" style="margin-top:12px">Noch keine Aufgaben. Leg die erste an.</div>`;
- return h+`<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" data-a="new">Neue Aufgabe</button>${plan.tasks.length>1?'<button class="btn" data-a="bulk">Mehrere ändern</button>':''}</div>`;
+ return `<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn pri" data-a="new">＋ Neue Aufgabe</button>${plan.tasks.length>1?'<button class="btn" data-a="bulk">Mehrere ändern</button>':''}</div><div class="muted small" style="margin:6px 2px 0">Auf eine Aufgabe tippen: Details, Abgeben, Tauschen, Teilen.</div>`+h;
 }
 function viewPools(){
  let h=`<div class="muted small" style="margin:8px 0 0">Eine Gruppe ist ein Personenkreis, in dem Aufgaben fair nach Minuten verteilt werden. Pro Person legst du den Anteil fest, z. B. Kinder 50 % (halb so viel Zeit wie die anderen).</div><div class="box">`;
@@ -1162,10 +1294,10 @@ document.addEventListener('click',async e=>{
  else if(a==='week'){curWeek=+v;tab='week';persist();render();window.scrollTo(0,0)}
  else if(a==='wk'){curWeek+=+v;const mo=weekMon(curWeek);viewMonth=new Date(mo.getFullYear(),mo.getMonth(),1);render()}
  else if(a==='today'){curWeek=nowWeek();const n=new Date();viewMonth=new Date(n.getFullYear(),n.getMonth(),1);render()}
- else if(a==='chk'){const t=plan.tasks.find(x=>x.id===el.dataset.t);if(!t)return;checkFlow(+el.dataset.w,t,el.dataset.p,el.dataset.k)}
+ else if(a==='chk'){const t=plan.tasks.find(x=>x.id===el.dataset.t);if(!t)return;closeSheet();checkFlow(+el.dataset.w,t,el.dataset.p,el.dataset.k)}
  else if(a==='tStart'){closeSheet();const t=plan.tasks.find(x=>x.id===el.dataset.t);if(t)timerStart(+el.dataset.w,t,el.dataset.p,el.dataset.k)}
  else if(a==='tPause')timerPause();
- else if(a==='tview'){taskSheet(v,el.dataset.w!==undefined?{i:+el.dataset.w,p:el.dataset.p||''}:null)}
+ else if(a==='tview'){taskSheet(v,el.dataset.w!==undefined?{i:+el.dataset.w,p:el.dataset.p||'',k:el.dataset.k||''}:null)}
  else if(a==='sheetClose'){closeSheet()}
  else if(a==='sheetEdit'){closeSheet();const t=plan.tasks.find(x=>x.id===v);if(t){markTaskSeen(t.id);editFrom=tab!=='swap'?tab:null;editY=window.scrollY;tab='swap';mkTab='list';edit=JSON.parse(JSON.stringify(stripTask(t)));edit.steps=edit.steps||[];edit.parts=edit.parts||['*'];render();window.scrollTo(0,0)}}
  else if(a==='bulk'){bulk={sel:[],parts:'keep',pp:[],fair:'keep',paid:'keep',payer:'keep',days:'keep',dd:[],sdm:'keep',sd:''};render();window.scrollTo(0,0)}
@@ -1194,6 +1326,14 @@ document.addEventListener('click',async e=>{
  else if(a==='swapQuick'){const i=+el.dataset.w,w=wid(i),keys=[w+'|'+el.dataset.t,...partnersOf(el.dataset.t).map(x=>w+'|'+x)],items=myOccurrences(Math.max(1,i-Math.max(0,nowWeek())+1)).filter(o=>keys.includes(o.key)).map(o=>({w:o.w,task:o.task,tname:o.tname,min:o.min}));if(!items.length)return;if(!await uiConfirm('Diese '+(items.length>1?items.length+' Aufgaben':'Aufgabe')+' zum Tausch anbieten?\n\n'+items.map(x=>'• '+x.tname+' ('+occLabel(x.w)+')').join('\n'),'Anbieten'))return;H().collection('swaps').add({from:me,items,status:'open',offers:[],created:iso(new Date())}).then(()=>{render();toast('Tauschangebot erstellt','Per Messenger teilen',()=>shareMsg(msgOffer(me,items)))}).catch(fail)}
  else if(a==='qrShow'){showInviteQR()}
  else if(a==='give'){closeSheet();giveAway(+el.dataset.w,el.dataset.t)}
+ else if(a==='bigCal'){bigCal=true;calD=weekMon(curWeek);render();window.scrollTo(0,0)}
+ else if(a==='bigCalClose'){bigCal=false;render()}
+ else if(a==='bcNav'){bcNav(+v);render()}
+ else if(a==='bcView'){calV=v;try{localStorage.setItem('fl_calv',v)}catch(e){}render()}
+ else if(a==='bcToday'){calD=new Date();render()}
+ else if(a==='bcWeek'){calD=parseD(v);calV='week';render()}
+ else if(a==='bcMonth'){calD=new Date(calD.getFullYear(),+v,1);calV='month';render()}
+ else if(a==='sheetShare'){closeSheet();shareTask(v,el.dataset.w!==undefined?+el.dataset.w:null,el.dataset.p||'')}
  else if(a==='takeGive'){takeGive(el.dataset.s)}
  else if(a==='ask'){closeSheet();askTake(+el.dataset.w,el.dataset.t,el.dataset.p)}
  else if(a==='askAnswer'){answerAsk(el.dataset.s)}
@@ -1227,7 +1367,7 @@ document.addEventListener('click',async e=>{
   b.commit().then(()=>{logEntry('Tausch',pname(s.from)+' ⇄ '+pname(o.by),itemsText(s.items)+' gegen '+itemsText(o.items));toast('Getauscht','Bescheid geben',()=>shareMsg('✅ Getauscht: '+pname(s.from)+' übernimmt '+itemsText(o.items)+', '+pname(o.by)+' übernimmt '+itemsText(s.items)+'.'))}).catch(fail);
  }
  // Bearbeiten
- else if(a==='new'){tab='swap';mkTab='list';edit={_new:true,id:'t'+Date.now().toString(36),name:'',min:15,iv:'weekly',parts:['*'],fair:'house',wage:F('money')?1:0,payer:'',off:0,steps:[],gap:gapSug('weekly'),_gapAuto:true};render();window.scrollTo(0,0)}
+ else if(a==='new'){editFrom=tab!=='swap'?tab:null;editY=window.scrollY;tab='swap';mkTab='list';edit={_new:true,id:'t'+Date.now().toString(36),name:'',min:15,iv:'weekly',parts:['*'],fair:'house',wage:F('money')?1:0,payer:'',off:0,steps:[],gap:gapSug('weekly'),_gapAuto:true};render();window.scrollTo(0,0)}
  else if(a==='edit'){const t=plan.tasks.find(x=>x.id===v);if(t){markTaskSeen(t.id);editFrom=tab!=='swap'?tab:null;editY=window.scrollY;tab='swap';mkTab='list';edit=JSON.parse(JSON.stringify(stripTask(t)));edit.steps=edit.steps||[];edit.parts=edit.parts||['*'];render();window.scrollTo(0,0)}}
  else if(a==='cancel'){edit=null;editBack();render();if(editY)setTimeout(()=>window.scrollTo(0,editY),0)}
  else if(a==='stepAdd')addStep();
@@ -1267,16 +1407,6 @@ document.addEventListener('click',async e=>{
  else if(a==='pickMe')askMe();
  else if(a==='unlink'){const p=person(v);if(p&&p.uid&&(p.uid===user.uid||(adminOn()&&adminUnlocked))&&await uiConfirm('Verknüpfung von '+p.name+' mit '+(p.email||'dem Konto')+' lösen? Danach kann sich ein anderes Konto als '+p.name+' verknüpfen.','Lösen',true)){const ppl=JSON.parse(JSON.stringify(plan.people)),x=ppl.find(q=>q.id===v);delete x.uid;delete x.email;H().update({people:ppl}).then(()=>{logEntry('Konto-Verknüpfung gelöst',p.name,'');toast('Verknüpfung gelöst')}).catch(fail)}}
  else if(a==='preset'){applyPreset(v)}
- else if(a==='mkTab'){mkTab=v;job=null;compose=null;edit=null;render();window.scrollTo(0,0)}
- else if(a==='jobNew'){job={mode:'new',terms:{name:'',steps:[],min:30,iv:'once',date:iso(new Date(Date.now()+3*DAY)),wage:F('money')?1:0,payer:'household',fair:true},to:[]};render();window.scrollTo(0,0)}
- else if(a==='jobTake'){const j=jobs.find(x=>x.id===el.dataset.j);if(j)takeJob(j)}
- else if(a==='jobCounter'){const j=jobs.find(x=>x.id===el.dataset.j);if(j){job={mode:'counter',id:j.id,thread:el.dataset.t,terms:JSON.parse(JSON.stringify(jobTable(j,el.dataset.t).terms))};render();window.scrollTo(0,0)}}
- else if(a==='jobCancel'){job=null;render()}
- else if(a==='jobSave'){readJob();saveJob()}
- else if(a==='jobAccept'){const j=jobs.find(x=>x.id===el.dataset.j);if(j)acceptJob(j,el.dataset.t)}
- else if(a==='jobWithdraw'){const j=jobs.find(x=>x.id===el.dataset.j);if(j&&await uiConfirm('Ausschreibung „'+j.terms.name+'“ zurückziehen?','Zurückziehen',true))H().collection('market').doc(j.id).update({status:'withdrawn',closed:Date.now()}).catch(fail)}
- else if(a==='jobLeave'){const j=jobs.find(x=>x.id===el.dataset.j);if(j&&await uiConfirm('Verhandlung beenden?','Beenden',true))H().collection('market').doc(j.id).update(new firebase.firestore.FieldPath('closedThreads',el.dataset.t),true).catch(fail)}
- else if(a==='jobShare'){const j=jobs.find(x=>x.id===el.dataset.j);if(j)shareMsg('📋 Ausschreibung von '+pname(j.by)+': „'+j.terms.name+'“ ('+termsLine(j.terms)+'). Annehmen oder Gegenvorschlag hier:','markt')}
  else if(a==='adminOn')adminSetup(false);
  else if(a==='adminChange'){if(await ensureAdmin())adminSetup(true)}
  else if(a==='adminOff'){if(await ensureAdmin()&&await uiConfirm('Admin-Freigabe ausschalten? Danach kann wieder jeder direkt ändern. Offene Vorschläge bleiben in der Liste.','Ausschalten',true)){const n=adminName();H().update({admin:FV.delete()}).then(()=>{adminUnlocked=false;logEntry('Admin-Freigabe ausgeschaltet',n,'');toast('Admin-Freigabe ausgeschaltet')}).catch(fail)}}
@@ -1285,7 +1415,7 @@ document.addEventListener('click',async e=>{
  else if(a==='propOk'){const p=proposals.find(x=>x.id===v);if(p)approveProposal(p)}
  else if(a==='propNo'){const p=proposals.find(x=>x.id===v);if(p&&await ensureAdmin()&&await uiConfirm('Vorschlag ablehnen?','Ablehnen',true))H().collection('proposals').doc(p.id).update({status:'rejected',decided:Date.now()}).then(()=>toast('Abgelehnt')).catch(fail)}
  else if(a==='propWithdraw'){const p=proposals.find(x=>x.id===v);if(p&&await uiConfirm('Vorschlag zurückziehen?','Zurückziehen',true))H().collection('proposals').doc(p.id).update({status:'withdrawn',decided:Date.now()}).catch(fail)}
- else if(a==='etab'){editTab=v;awayFor=null;render()}
+ else if(a==='etab'){goEtab(v);render();window.scrollTo(0,0)}
  else if(a==='flexDo'){const t=plan.tasks.find(x=>x.id===el.dataset.t);if(t)flexDo(t)}
  else if(a==='flexUndo'){if(!(adminOn()&&adminUnlocked)){uiAlert(LOCK_MSG,'Endgültig gebucht');return}if(await uiConfirm('Diese Buchung als Admin löschen?','Löschen',true)){logEntry('Buchung korrigiert','Admin','gelöscht');flexUndo(+el.dataset.w,el.dataset.k)}}
  else if(a==='awayAdd'){awayFor=v;render();setTimeout(()=>{const f=$('#awF');if(f)f.focus()},50)}
@@ -1354,7 +1484,6 @@ document.addEventListener('change',async e=>{
  if(wiz&&e.target.classList&&e.target.classList.contains('wfeat')){wiz.feat[e.target.dataset.f]=e.target.checked;return}
  if(e.target.classList&&e.target.classList.contains('prole')){const p=person(e.target.dataset.p);if(!p)return;const v=e.target.value,hasParent=plan.people.some(x=>x.role==='parent'&&x.uid);if(hasParent&&roleOf(me)!=='parent'&&!(adminOn()&&adminUnlocked)){e.target.value=p.role||'';uiAlert('Rollen können nur Eltern ändern.');return}if(p.id===me&&p.role==='parent'&&v!=='parent'&&!plan.people.some(x=>x.id!==me&&x.role==='parent')&&!await uiConfirm('Du bist der einzige Elternteil. Danach kann niemand mehr für die Kinder buchen. Trotzdem ändern?','Ändern',true)){e.target.value='parent';return}if(v)p.role=v;else delete p.role;logEntry('Rolle geändert',p.name,ROLE_LABEL[v]);savePlan();return}
  if(e.target.classList&&e.target.classList.contains('pshare')){setShare(e.target.dataset.p,+e.target.value,e.target);return}
- if(job&&(e.target.id==='jIv'||e.target.classList.contains('jday'))){readJob();render();return}
  if(e.target.id==='startIn'&&e.target.value){ensureFrozen();logEntry('Planstart geändert',e.target.value,'vorher '+plan.start);plan.start=e.target.value;assignCache=null;curWeek=nowWeek();savePlan()}
  if(e.target.classList&&e.target.classList.contains('pwage')){const p=person(e.target.dataset.p),v=Math.max(0,+String(e.target.value).replace(',','.')||0);if(p&&v!==(+p.wage||0)){logEntry('Person Stundenlohn geändert',p.name,eur(+p.wage||0)+' → '+eur(v));p.wage=v;savePlan();okToast('Stundenlohn gespeichert')}return}
  if(e.target.dataset&&e.target.dataset.wallet){const p=person(e.target.dataset.wallet);if(p){p.wallet=e.target.checked;logEntry('Geldkonto '+(p.wallet?'aktiviert':'deaktiviert'),p.name,'');savePlan()}}
@@ -1374,7 +1503,8 @@ function afterFirstLoad(){
  try{const w=+localStorage.getItem('hh_wiz_'+hid);if(w>=2&&w<=5)wiz={step:w}}catch(e){}
  if(!seenTour)tour=-1;
  else if(seenVer&&seenVer!==APP_VERSION&&CHANGELOG[APP_VERSION])whatsNew=APP_VERSION;
- if(/markt/.test(location.hash)){tab='swap';mkTab=F('jobs')?'jobs':'list';persist();try{history.replaceState(null,'',location.pathname)}catch(e){}}
+ if(/markt/.test(location.hash)){tab='swap';mkTab='list';persist();try{history.replaceState(null,'',location.pathname)}catch(e){}}
+ if(/plan/.test(location.hash)){tab='week';persist();try{history.replaceState(null,'',location.pathname)}catch(e){}}
  if(/tausch/.test(location.hash)){tab='swap';mkTab=F('swap')?'swap':'list';persist();try{history.replaceState(null,'',location.pathname)}catch(e){}}
  if(me&&sel==='all')sel=me;
  setTimeout(()=>{
@@ -1494,13 +1624,12 @@ const TOUR=[
  {tab:'week',sel:'.cal',t:'Kalender mit Ampel',x:'Jede Kalenderwoche ist grün, wenn alles erledigt ist, rot, wenn noch etwas offen ist, und grau, wenn sie noch kommt. Tippe auf eine Woche, um sie unten anzuzeigen. Über „Im Kalender eintragen“ übernimmst du die Termine in deinen Handykalender.'},
  {tab:'week',sel:'.task',t:'Abhaken',x:'Erledigte Aufgaben hakst du ab und bestätigst das zweimal. Danach ist das Häkchen endgültig. Bei täglichen Aufgaben gibt es ein Feld pro Tag. Unter „Was ist zu tun?“ stehen die einzelnen Schritte. Was in einer vergangenen Woche offen geblieben ist, steht in dieser Woche oben unter „In dieser Woche offen geblieben“ und lässt sich jederzeit nachbuchen. Erledigst du eine Aufgabe für jemand anderen, kannst du die Zeit oder den Lohn verschenken.'},
  {tab:'week',sel:'#flexBox',f:'flex',t:'Bei Bedarf',x:'Aufgaben „Bei Bedarf“ wie „Auto waschen“ sind nicht eingeplant. Wer sie erledigt, bucht sie hier mit „Erledigt“. Die Zeit zählt in der Bilanz und, falls eingestellt, auch für die faire Verteilung.'},
- {tab:'swap',mk:'jobs',f:'jobs',sel:'.seg',t:'Ausschreiben',x:'Unter Aufgaben → Ausschreiben bietest du eine Aufgabe mit allen Eigenschaften an. Wer sie zuerst übernimmt und das zweimal bestätigt, bekommt sie fest in den Plan.'},
  {tab:'swap',mk:'swap',sel:'.box',t:'Tauschen',f:'swap',x:'Stell ein Paket aus einer oder mehreren deiner Aufgaben zusammen und biete es an. Andere bieten ein eigenes Paket dagegen, die Anzahl muss nicht gleich sein. Erst wenn du annimmst, wird getauscht. Mit „Bescheid geben“ informierst du die anderen per WhatsApp, Signal & Co.'},
  {tab:'shop',f:'shop',sel:'#shopIn',t:'Einkaufsliste',x:'Jeder kann Artikel eintragen. Wer etwas gekauft hat, hakt es ab und bestätigt das zweimal, danach ist es endgültig. Mit „Nochmal“ kommt ein Artikel schnell wieder auf die Liste.'},
  {tab:'chat',f:'chat',sel:'#chatIn',t:'Chat',x:'Der Chat ist für Absprachen im Haushalt. Neue Nachrichten erkennst du an der roten Zahl unten.'},
  {tab:'stats',sel:'h2',t:'Bilanz',x:'Hier siehst du die geplante und die erledigte Arbeit pro Person – für diese Woche, den Monat, das Jahr oder einen frei gewählten Zeitraum, mit Zeit und Lohn je Aufgabe und in Summe.'},
  {tab:'stats',sel:'.seg',t:'Geldkonto und Verdienst',f:'money',x:'Personen mit Geldkonto bekommen für bezahlte Aufgaben Lohn gutgeschrieben. Die Grafik zeigt den Verdienst pro Woche, Monat oder Jahr. Mit „Auszahlen“ setzt du ein Konto auf null.'},
- {tab:'swap',mk:'list',sel:'.box',t:'Aufgaben',x:'Im Reiter „Aufgaben“ legst du Aufgaben an: wie oft, wie lange, wer mitmacht und wie ausgeglichen wird – fair im ganzen Haushalt, fair unter den Teilnehmern oder ohne Ausgleich. Mit nur einer Person ist es eine feste Aufgabe.'},
+ {tab:'swap',mk:'list',sel:'.box',t:'Aufgaben',x:'Unter Einstellungen → Aufgaben legst du Aufgaben an: wie oft, wie lange, wer mitmacht und wie ausgeglichen wird – fair im ganzen Haushalt, fair unter den Teilnehmern oder ohne Ausgleich. Mit nur einer Person ist es eine feste Aufgabe.'},
  {tab:'edit',et:'pools',sel:'.box',t:'Gruppen',f:'groups',x:'Gruppen sind Personenkreise mit eigener fairer Verteilung, z. B. „Erwachsene“ und „Kinder“. Pro Person stellst du den Anteil ein: 50 % heißt halb so viel Zeit wie die anderen.'},
  {tab:'edit',et:'people',sel:'[data-wallet]',t:'Personen, Urlaub, Geldkonto',x:'Hier verwaltest du die Personen und ihren Anteil (z. B. Kinder 50 %), trägst Abwesenheiten ein und schaltest das Geldkonto ein oder aus.'},
  {tab:'edit',et:'house',sel:'.code',t:'Haushalt & Konto',x:'Hier findest du Name und Planstart, den Einladungscode, die Konten im Haushalt, Sicherung, Impressum, Datenschutz und „Konto löschen“.'},
@@ -1542,7 +1671,6 @@ function viewNative(){
  <label class="f" for="nWeekTime">Uhrzeit</label><input id="nWeekTime" type="time" class="inp" value="${esc(c.weekTime)}">
  <b class="small" style="display:block;margin-top:14px">Push-Mitteilungen</b>
  <label class="cb"><input type="checkbox" id="nPTask" ${c.pTask?'checked':''}> <span>Wenn jemand neue Aufgaben anlegt</span></label>
- <label class="cb"><input type="checkbox" id="nPJob" ${c.pJob?'checked':''}> <span>Bei neuen Ausschreibungen</span></label>
  <div class="muted small">Zwischen 21 und 8 Uhr kommen keine Push-Mitteilungen, sie werden morgens nachgeholt.</div>
  <b class="small" style="display:block;margin-top:14px">Kalender und Erinnerungen-App</b>
  <label class="cb" style="margin-top:10px"><input type="checkbox" id="nCal" ${c.cal?'checked':''}> <span>Meine Aufgaben im iPhone-Kalender „Fairloop“ eintragen</span></label>
@@ -1553,7 +1681,7 @@ function viewNative(){
  <div class="muted small" style="margin-top:8px">Fairloop hält Kalender und Erinnerungen automatisch aktuell, sobald du die App öffnest: Erledigtes verschwindet, Tausche werden übernommen. Was du in der Erinnerungen-App abhakst, fragt Fairloop beim nächsten Öffnen ab und hakt es nach deiner Bestätigung ab. Es werden nur die eigenen Einträge im Kalender „Fairloop“ und in der Liste „Fairloop“ geändert, deine anderen Termine bleiben unberührt.</div>
  ${c.lastSync?`<div class="muted small" style="margin-top:4px">Zuletzt synchronisiert: ${esc(c.lastSync)}</div>`:''}</div>`;
 }
-function readNative(){const g=id=>$(id);if(!g('#nNotif'))return;const c=natCfg();Object.assign(c,{notif:g('#nNotif').checked,time:g('#nTime').value||'18:00',over:g('#nOver').checked,overTime:g('#nOverTime').value||'09:00',week:g('#nWeek').checked,weekTime:g('#nWeekTime').value||'07:30',pTask:g('#nPTask').checked,pJob:g('#nPJob').checked,cal:g('#nCal').checked,rem:g('#nRem').checked,weeks:+g('#nWeeks').value,day:+g('#nDay').value});natSet(c)}
+function readNative(){const g=id=>$(id);if(!g('#nNotif'))return;const c=natCfg();Object.assign(c,{notif:g('#nNotif').checked,time:g('#nTime').value||'18:00',over:g('#nOver').checked,overTime:g('#nOverTime').value||'09:00',week:g('#nWeek').checked,weekTime:g('#nWeekTime').value||'07:30',pTask:g('#nPTask').checked,cal:g('#nCal').checked,rem:g('#nRem').checked,weeks:+g('#nWeeks').value,day:+g('#nDay').value});natSet(c)}
 /* Meine Aufgaben als Liste mit Fälligkeitstag */
 function natItems(weeks,day){
  const out=[],nw=Math.max(0,nowWeek()),t0=day0();
@@ -1613,7 +1741,7 @@ async function natNotify(c){
 }
 let natLnOn=false;
 function natLnListen(LN){if(natLnOn)return;natLnOn=true;try{LN.addListener('localNotificationActionPerformed',()=>{if(mode!=='app')return;tab='week';persist();render()})}catch(e){console.error(e)}}
-/* Push-Mitteilungen (neue Aufgaben, Ausschreibungen): Gerätekennung bei Apple holen und im eigenen Konto speichern, versendet wird von den Cloud Functions */
+/* Push-Mitteilungen (neue Aufgaben): Gerätekennung bei Apple holen und im eigenen Konto speichern, versendet wird von den Cloud Functions */
 let pushDoneFor='',pushListen=false;
 async function pushInit(force){
  if(!isNative()||!user||!hid)return;
@@ -1624,9 +1752,9 @@ async function pushInit(force){
   if(!pushListen){pushListen=true;
    PN.addListener('registration',t=>pushSave(t&&t.value));
    PN.addListener('registrationError',e=>console.error('Push',e));
-   PN.addListener('pushNotificationActionPerformed',a=>{const k=a&&a.notification&&a.notification.data&&a.notification.data.kind;if(mode!=='app')return;tab='swap';mkTab=k==='job'&&F('jobs')?'jobs':'list';persist();render()});
+   PN.addListener('pushNotificationActionPerformed',a=>{const k=a&&a.notification&&a.notification.data&&a.notification.data.kind;if(mode!=='app')return;tab='week';persist();render()});
   }
-  if(!c.pTask&&!c.pJob){pushSave(null);return}
+  if(!c.pTask){pushSave(null);return}
   let p=await PN.checkPermissions();if(p.receive==='prompt'||p.receive==='prompt-with-rationale')p=await PN.requestPermissions();
   if(p.receive!=='granted'){pushSave(null);if(force)toast('Push-Mitteilungen sind in den iPhone-Einstellungen ausgeschaltet.');return}
   await PN.register();
@@ -1634,7 +1762,7 @@ async function pushInit(force){
 }
 function pushSave(token){
  if(!user)return;const c=natCfg();let tz='Europe/Berlin';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
- const push={prefs:{task:!!c.pTask,job:!!c.pJob},tz,ts:Date.now()};
+ const push={prefs:{task:!!c.pTask,job:false},tz,ts:Date.now()};
  if(token){push.tokens={[token]:{ts:Date.now()}};try{localStorage.setItem('fl_push_tok',token)}catch(e){}}
  db.collection('users').doc(user.uid).set({push},{merge:true}).catch(e=>console.error(e));
 }
@@ -1912,7 +2040,7 @@ async function giveAway(i,tid){
  shareMsg(msgGive(me,items),'take='+ref.id);
 }
 function fairTarget(s){
- const i=widIdx(s.items[0].w),t0=taskById(s.items[0].task)||{},ids=(t0._parts&&t0._parts.length?t0._parts:plan.people.map(p=>p.id)).filter(id=>id!==s.from&&person(id)&&!isAway(id,i));
+ const i=widIdx(s.items[0].w),t0=taskById(s.items[0].task)||{},ids=plan.people.map(p=>p.id).filter(id=>id!==s.from&&person(id)&&!isAway(id,i));
  if(!ids.length)return null;
  const load={};ids.forEach(id=>load[id]=0);assign(i).forEach(x=>{if(load[x.p]!==undefined)load[x.p]+=weekMin(x.t)});
  return ids.sort((a,b)=>load[a]-load[b])[0];
@@ -2272,17 +2400,25 @@ function stepsBlock(t,style){const ph=photosOf(t.id);if(!(t.steps&&t.steps.lengt
 /* Mehrere ändern */
 function sheetActions(t,ctx){
  if(!ctx||!plan)return '';const i=ctx.i,p=ctx.p,nw=nowWeek(),w=wid(i),ax=assign(i).find(x=>x.t.id===t.id),tt=ax?ax.t:t,ok=keysFor(tt).every(k=>rec(i,k)),started=keysFor(tt).some(k=>rec(i,k)),L=lockedSet();let b='';
+ {const k=ctx.k||(!isMulti(tt)?tt.id:keysFor(tt).find(x=>!rec(i,x)&&+x.split('_')[1]<=(i===nw?todayIdx():i<nw?6:-1)));if(k&&!rec(i,k)&&i<=nw&&canActFor(p)&&!(ctx.k===undefined&&isMulti(tt)&&!k))b+=`<button class="btn pri" data-a="chk" data-w="${i}" data-t="${t.id}" data-p="${p}" data-k="${k}">✓ Abhaken${isMulti(tt)?' ('+WD[+k.split('_')[1]]+')':''}</button>`}
  if(F('timer')&&i===nw&&!ok){const tk=timerKey(i,tt),mt=myTimer();if(tk&&!(mt&&mt.ti===t.id))b+=`<button class="btn" data-a="tStart" data-w="${i}" data-t="${t.id}" data-p="${p}" data-k="${tk}">▶ Timer starten</button>`}
  if(p&&me===p&&!started&&i>=nw&&plan.people.length>1&&!L.has(w+'|'+t.id)){b+=`<button class="btn" data-a="give" data-w="${i}" data-t="${t.id}">Abgeben</button>`;if(F('swap'))b+=`<button class="btn" data-a="swapOffer" data-w="${i}" data-t="${t.id}">Tauschen</button>`}
  if(p&&me&&p!==me&&person(me)&&!started&&!ok&&i>=nw&&plan.people.length>1&&!L.has(w+'|'+t.id))b+=`<button class="btn" data-a="ask" data-w="${i}" data-t="${t.id}" data-p="${p}">Übernehmen</button>`;
  return b?`<div class="sheet-acts">${b}</div>`:'';
 }
+function nextOcc(id){
+ const nw=Math.max(0,nowWeek());let any=null;
+ for(let i=nw;i<nw+60;i++){const xs=assign(i).filter(x=>x.t.id===id&&!keysFor(x.t).every(k=>rec(i,k)));const m=xs.find(x=>x.p===me);if(m)return{i,p:me};if(!any&&xs.length)any={i,p:xs[0].p};if(any&&i>nw+8)break}
+ return any;
+}
+function shareTask(id,i,p){const t=taskById(id);if(!t)return;const parts=['📋 '+(i!=null?occName(t.name,wid(i),t.id):t.name)+' ('+t.min+' Min'+(p?', zuständig: '+pname(p):'')+')'];if(t.steps&&t.steps.length)parts.push('Was ist zu tun?\n'+t.steps.map(x=>'• '+x).join('\n'));shareMsg(parts.join('\n'),'plan')}
 function taskSheet(id,ctx){
  const t=taskById(id);if(!t)return;closeSheet();
+ const auto=!ctx&&t.mode!=='flex';if(auto)ctx=nextOcc(id);
  const ph=photosOf(id),meta=[t.min+' Min'+(t.iv==='daily'?' pro Tag':''),t.mode==='flex'?'bei Bedarf':(IV[t.iv]||IV.weekly).label+(daysTxt(t)?' ('+daysTxt(t)+')':''),partsLabel(t)];
  if(t.after&&taskById(t.after))meta.push('nach '+taskById(t.after).name);
  const o=document.createElement('div');o.className='sheet-bg';o.id='sheet';
- o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="row"><h3 class="sp" style="margin:0">${esc(t.name)}</h3><button class="icon" data-a="sheetClose" aria-label="Schließen">✕</button></div><div class="muted small" style="margin:4px 0 10px">${esc(meta.join(' · '))}</div>${t.steps&&t.steps.length?`<b class="small">Was ist zu tun?</b><ol class="stp">${t.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${ph.length?`<div class="phbig">${ph.map(x=>`<img data-ph="${x.id}" data-a="phView" data-v="${x.id}" alt="">`).join('')}</div>`:''}${!(t.steps&&t.steps.length)&&!ph.length?'<div class="muted small">Für diese Aufgabe sind noch keine Schritte oder Fotos hinterlegt.</div>':''}${ctx?`<div class="muted small" style="margin-top:10px">Kennung: <b>${esc(occName(t.name,wid(ctx.i),t.id))}</b></div>`:''}${sheetActions(t,ctx)}<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-a="sheetClose">Schließen</button><button class="btn pri" data-a="sheetEdit" data-v="${t.id}">Bearbeiten</button></div></div>`;
+ o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="row"><h3 class="sp" style="margin:0">${esc(t.name)}</h3><button class="icon" data-a="sheetClose" aria-label="Schließen">✕</button></div><div class="muted small" style="margin:4px 0 10px">${esc(meta.join(' · '))}</div>${t.steps&&t.steps.length?`<b class="small">Was ist zu tun?</b><ol class="stp">${t.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${ph.length?`<div class="phbig">${ph.map(x=>`<img data-ph="${x.id}" data-a="phView" data-v="${x.id}" alt="">`).join('')}</div>`:''}${!(t.steps&&t.steps.length)&&!ph.length?'<div class="muted small">Für diese Aufgabe sind noch keine Schritte oder Fotos hinterlegt.</div>':''}${ctx?`<div class="muted small" style="margin-top:10px">${auto?'Nächster Termin: <b>'+esc(occLabel(wid(ctx.i)))+'</b> · '+esc(pname(ctx.p))+'<br>':''}Kennung: <b>${esc(occName(t.name,wid(ctx.i),t.id))}</b></div>`:''}${sheetActions(t,ctx)}<div class="row" style="margin-top:14px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-a="sheetShare" data-v="${t.id}"${ctx?` data-w="${ctx.i}" data-p="${ctx.p}"`:''}>Teilen</button><span class="sp"></span><button class="btn" data-a="sheetClose">Schließen</button><button class="btn pri" data-a="sheetEdit" data-v="${t.id}">Bearbeiten</button></div></div>`;
  o.addEventListener('click',e=>{if(e.target===o)closeSheet()});document.body.appendChild(o);fillPhotos();
 }
 function closeSheet(){const o=document.getElementById('sheet');if(o)o.remove()}
@@ -2575,111 +2711,7 @@ function viewDev(){
  return h+`<p class="muted small">Zeit = aktive Zeit bei geöffneter Seite; nach 5 Minuten ohne Eingabe wird nicht mehr gezählt. Daten werden alle 2 Minuten und beim Verlassen der Seite übertragen.</p>`;
 }
 
-/* Marktplatz: Ausschreibungen */
-const ART_LABEL={once:'einmalig',regular:'regelmäßig',flex:'bei Bedarf'};
 function termsIv(t){return t.iv||(t.art==='once'?'once':t.art==='flex'?'need':'weekly')}
-function termsLine(t){
- const iv=termsIv(t),dt=daysTxt(Object.assign({},t,{iv})),parts=[(IV[iv]||IV.weekly).label+(iv==='once'&&t.date?' ('+fmtD(t.date)+')':'')+(dt?' ('+dt+')':''),t.min+' Min'];
- if(F('money')&&+t.wage>0)parts.push('bezahlt, '+(t.payer==='creator'?'zahlt Ausschreibende/r':'zahlt Haushalt'));
- parts.push(t.fair!==false?'zählt für Fairness':'zählt nicht für Fairness');
- return parts.join(' · ');
-}
-function termsDiff(a,b){
- const d=[],L={name:'Name',min:'Dauer',art:'Art',iv:'Intervall',date:'Datum',who:'Zuständig',wage:'Lohn',payer:'Zahler',fair:'Fairness'};
- const f=(k,v)=>k==='min'?v+' Min':k==='art'?ART_LABEL[v]:k==='iv'?(IV[v]||IV.weekly).label:k==='date'?fmtD(v):k==='who'?(v==='taker'?'wer annimmt':'alle, fair verteilt'):k==='wage'?eur(v)+'/Std':k==='payer'?(v==='creator'?'Ausschreibende/r':'Haushalt'):k==='fair'?(v?'zählt':'zählt nicht'):String(v);
- Object.keys(L).forEach(k=>{if(k==='iv'&&b.art!=='regular')return;if(k==='date'&&b.art!=='once')return;if(k==='who'&&b.art==='flex')return;if(String(a[k])!==String(b[k]))d.push(L[k]+': '+f(k,a[k])+' → '+f(k,b[k]))});
- if(JSON.stringify(a.steps||[])!==JSON.stringify(b.steps||[]))d.push('Schritte geändert');
- return d;
-}
-function jobTable(j,tid){const th=(j.threads||{})[tid]||[];return th.length?th[th.length-1]:{by:j.by,terms:j.terms,ts:j.created}}
-function openJobs(){return jobs.filter(j=>j.status==='open')}
-function jobsTodo(){if(!me)return 0;return openJobs().filter(j=>j.by!==me&&(!j.to||!j.to.length||j.to.includes(me))).length}
-function viewJobs(){
- if(job)return viewJobForm();
- let h=`<div style="margin-top:12px"><button class="btn pri" data-a="jobNew">Neue Ausschreibung</button></div>`;
- const open=openJobs().filter(j=>j.by===me||!j.to||!j.to.length||j.to.includes(me)).sort((a,b)=>(b.created||0)-(a.created||0));
- h+=`<h2>Offene Ausschreibungen</h2>`;
- if(!open.length)h+=`<div class="box muted small">Gerade ist nichts ausgeschrieben.</div>`;
- open.forEach(j=>{
-  const mine=j.by===me,t=j.terms;
-  h+=`<div class="box"><div class="ph"><span class="dot" style="background:${pcol(j.by)}"></span><b class="sp">${esc(t.name)}</b><span class="muted small">von ${esc(pname(j.by))}</span></div><div class="muted small">${esc(termsLine(t))}</div>`;
-  if(t.steps&&t.steps.length)h+=`<details style="margin-left:0"><summary>Was ist zu tun?</summary><ul>${t.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
-  if(j.to&&j.to.length)h+=`<div class="muted small" style="margin-top:4px">Nur für: ${j.to.map(p=>esc(pname(p))).join(', ')}</div>`;
-  h+=`<div class="row" style="margin-top:10px;flex-wrap:wrap">${mine?`<button class="btn sm" data-a="jobShare" data-j="${j.id}">Im Messenger teilen</button><button class="btn sm del" data-a="jobWithdraw" data-j="${j.id}">Zurückziehen</button>`:`<button class="btn pri sm" data-a="jobTake" data-j="${j.id}">Übernehmen</button>`}</div></div>`;
- });
- const done=jobs.filter(j=>j.status==='agreed').sort((a,b)=>(b.closed||0)-(a.closed||0)).slice(0,10);
- if(done.length)h+=`<h2>Übernommen</h2><div class="box">`+done.map(j=>`<div class="log"><b>${esc((j.agreed&&j.agreed.terms||j.terms).name)}</b>: ausgeschrieben von ${esc(pname(j.by))}, übernommen von ${esc(pname(j.agreed&&j.agreed.with))}<div class="muted">${esc(termsLine(j.agreed&&j.agreed.terms||j.terms))}</div></div>`).join('')+`</div>`;
- return h+`<p class="muted small">So funktioniert's: Schreib eine Aufgabe mit allen Eigenschaften aus. Wer sie zuerst übernimmt und das zweimal bestätigt, bekommt sie fest in den Plan. Eine Zustimmung ist nicht nötig.</p>`;
-}
-function viewJobForm(){
- const t=job.terms,iv=termsIv(t);
- let h=`<h2>Neue Ausschreibung</h2><div class="box"><label class="f" for="jName" style="margin-top:0">Aufgabe</label><input id="jName" class="inp" value="${esc(t.name)}" placeholder="z. B. Keller aufräumen" autocomplete="off">`;
- h+=`<label class="f" for="jIv">Wie oft?</label><select id="jIv" class="inp">${INTERVALS.filter(([k])=>k!=='need'||F('flex')).map(([k,l])=>`<option value="${k}" ${iv===k?'selected':''}>${k==='need'?'bei Bedarf – jederzeit buchbar':l}</option>`).join('')}</select>`;
- if(iv==='once')h+=`<label class="f" for="jDate">In der Woche vom</label><input id="jDate" type="date" class="inp" value="${esc(t.date||iso(new Date()))}">`;
- h+=dayPicker(Object.assign({},t,{iv}),'jday');
- h+=`<label class="f" for="jMin">Dauer je Mal (Minuten)</label><input id="jMin" class="inp" type="number" inputmode="numeric" min="1" value="${t.min||''}">`;
- h+=`<label class="cb" style="margin-top:12px"><input type="checkbox" id="jFair" ${t.fair!==false?'checked':''}> <span>Zählt für die faire Verteilung<br><span class="muted small">Die Zeit wird bei der Verteilung aller übrigen Aufgaben angerechnet.</span></span></label>`;
- if(F('money'))h+=`<label class="cb" style="margin-top:12px"><input type="checkbox" id="jWage" ${+t.wage>0?'checked':''}> <span>Wird bezahlt<br><span class="muted small">Mit dem Stundenlohn der Person, die sie übernimmt.</span></span></label><label class="f" for="jPayer">Wer zahlt den Lohn?</label><select id="jPayer" class="inp"><option value="household" ${t.payer!=='creator'?'selected':''}>Der Haushalt</option><option value="creator" ${t.payer==='creator'?'selected':''}>${esc(pname(me))} aus dem eigenen Geldkonto</option></select>`;
- h+=`<label class="f" for="jSteps">Was ist zu tun? (ein Schritt pro Zeile)</label><textarea id="jSteps" class="inp" style="min-height:90px">${esc((t.steps||[]).join('\n'))}</textarea>`;
- h+=`<label class="f">Für wen? <span class="muted">(nichts angehakt = alle)</span></label>`+plan.people.filter(p=>p.id!==me).map(p=>`<label class="cb" style="margin-top:6px"><input type="checkbox" class="jto" data-p="${p.id}" ${job.to.includes(p.id)?'checked':''}> <span><span class="dot" style="background:${p.color}"></span> ${esc(p.name)}</span></label>`).join('');
- h+=`<div class="muted small" style="margin-top:10px">Wer zuerst übernimmt, bekommt die Aufgabe fest. Eine Zustimmung ist nicht nötig.</div>`;
- h+=`<div class="row" style="margin-top:14px"><button class="btn pri" data-a="jobSave">Ausschreiben</button><button class="btn" data-a="jobCancel">Abbrechen</button></div></div>`;
- return h;
-}
-function readJob(){
- if(!job||!$('#jName'))return;const t=job.terms;
- t.name=$('#jName').value.trim();t.iv=$('#jIv').value;t.min=+$('#jMin').value||0;if($('#jDate'))t.date=$('#jDate').value;readDays(t,'jday');
- if($('#jWage')){t.wage=$('#jWage').checked?1:0;t.payer=$('#jPayer').value}
- t.fair=$('#jFair').checked;t.steps=$('#jSteps').value.split('\n').map(x=>x.trim()).filter(Boolean);
- job.to=[...document.querySelectorAll('.jto')].filter(x=>x.checked).map(x=>x.dataset.p);
-}
-async function saveJob(){
- const t=job.terms;
- if(!t.name){uiAlert('Bitte gib der Aufgabe einen Namen.');return}
- if(!(t.min>0)){uiAlert('Bitte trag eine Dauer in Minuten ein.');return}
- if(t.iv==='once'&&!t.date){uiAlert('Bitte ein Datum wählen.');return}
- if(t._noDays){uiAlert('Bitte mindestens einen Wochentag wählen.');return}
- const terms=JSON.parse(JSON.stringify(t));delete terms.art;delete terms.who;delete terms._noDays;if(['need','once'].includes(termsIv(terms)))terms.days=[];
- try{
-  await H().collection('market').add({by:me,to:job.to,terms,status:'open',created:Date.now(),simple:true});
-  job=null;render();toast('Ausgeschrieben','Bescheid geben',()=>shareMsg('📋 Ausschreibung von '+pname(me)+': „'+terms.name+'“ ('+termsLine(terms)+'). Wer zuerst übernimmt, bekommt sie:','markt'));
- }catch(e){fail(e)}
-}
-async function takeJob(j){
- if(!me){askMe();return}
- const t=j.terms;
- const a=await dlgShow({title:'„'+t.name+'“ übernehmen?',text:termsLine(t)+'\n\nDie Aufgabe kommt fest in deinen Plan.',ok:'Weiter',cancel:'Abbrechen'});if(!a)return;
- const b=await dlgShow({title:'Endgültig übernehmen',text:'„'+t.name+'“ wird dir jetzt fest zugeteilt. Das lässt sich nicht rückgängig machen.',ok:'Endgültig übernehmen',cancel:'Abbrechen',danger:true});if(!b)return;
- const iv=termsIv(t),id='t'+Date.now().toString(36),n=Math.max(1,(IV[iv]||IV.weekly).n);
- const task=normTask({id,name:t.name,min:t.min,iv,date:iv==='once'?t.date:'',parts:[me],fair:t.fair!==false?'house':'none',wage:+t.wage||0,payer:+t.wage>0&&t.payer==='creator'?j.by:'',off:((Math.max(0,nowWeek())%n)+n)%n,steps:t.steps||[],from:'market:'+j.id,days:Array.isArray(t.days)?t.days:[]},plan);
- ensureFrozen();
- const ppl=JSON.parse(JSON.stringify(plan.people));
- if(F('money')&&+t.wage>0)[me,task.payer].filter(Boolean).forEach(p=>{const x=ppl.find(q=>q.id===p);if(x&&!x.wallet)x.wallet=true});
- const tasks=plan.tasks.concat([task]).map(stripTask),ref=H().collection('market').doc(j.id);
- try{
-  await db.runTransaction(async tx=>{const d=await tx.get(ref);if(!d.exists||d.data().status!=='open')throw new Error('TAKEN');tx.update(ref,{status:'agreed',closed:Date.now(),agreed:{with:me,terms:t,by:me},taskId:id});tx.update(H(),{tasks:JSON.parse(JSON.stringify(tasks)),people:ppl})});
-  logEntry('Ausschreibung übernommen',t.name,'ausgeschrieben von '+pname(j.by)+', übernommen von '+pname(me)+' · '+termsLine(t),id);
-  toast('„'+t.name+'“ gehört jetzt dir','Bescheid geben',()=>shareMsg('🤝 '+pname(me)+' hat „'+t.name+'“ von '+pname(j.by)+' übernommen.','markt'));
- }catch(e){if(e&&e.message==='TAKEN')uiAlert('Zu spät – jemand anderes hat die Aufgabe gerade übernommen oder sie wurde zurückgezogen.');else fail(e)}
-}
-async function acceptJob(j,tid){
- const top=jobTable(j,tid),t=top.terms,taker=tid,creator=j.by;
- if(top.by===me){uiAlert('Du hast diesen Vorschlag selbst gemacht. Jetzt ist die andere Seite dran.');return}
- if(!await uiConfirm('„'+t.name+'“ vereinbaren?\n\n'+termsLine(t)+(t.art!=='flex'&&t.who==='taker'?'\n\nAusführend: '+pname(taker):''),'Vereinbaren',false,'Vereinbarung'))return;
- const id='t'+Date.now().toString(36);
- const task=normTask({id,name:t.name,min:t.min,iv:t.art==='once'?'once':t.art==='regular'?t.iv:'need',date:t.art==='once'?t.date:'',parts:t.art!=='flex'&&t.who==='taker'?[taker]:['*'],fair:t.fair?'house':'none',wage:+t.wage||0,payer:+t.wage>0&&t.payer==='creator'?creator:'',off:0,steps:t.steps||[],from:'market:'+j.id},plan);const mode=task.mode;
- if(t.art==='regular'){const n=Math.max(1,(IV[task.iv]||IV.weekly).n);task.off=((Math.max(0,nowWeek())%n)+n)%n}
- if(+t.wage>0){const need=[mode==='fix'?taker:null,task.payer||null].filter(Boolean);need.forEach(p=>{const pp=person(p);if(pp&&!pp.wallet){pp.wallet=true;logEntry('Geldkonto aktiviert',pp.name,'für die Ausschreibung „'+t.name+'“')}})}
- ensureFrozen();
- const gated=gateActive();
- plan.tasks.push(task);logEntry('Aufgabe angelegt',t.name,'aus Ausschreibung von '+pname(creator)+', vereinbart mit '+pname(taker)+' · '+termsLine(t),id);
- savePlan();
- try{await H().collection('market').doc(j.id).update({status:'agreed',closed:Date.now(),agreed:{with:taker,terms:t,by:me},taskId:id,pending:gated});
-  toast(gated?'Vereinbart – wartet auf Admin-Freigabe':'Vereinbart und in den Plan aufgenommen','Bescheid geben',()=>shareMsg('🤝 Vereinbart: '+pname(taker)+' übernimmt „'+t.name+'“ von '+pname(creator)+' ('+termsLine(t)+').','markt'))}catch(e){fail(e)}
-}
-
-/* Endgültiges Abhaken */
-const LOCK_MSG='Abgehakte Aufgaben sind endgültig und lassen sich nicht zurücknehmen. Bei einem Fehler kann nur der Admin korrigieren, wenn die Admin-Freigabe eingeschaltet ist.';
 async function confirmTwice(title,rows){
  const a=await dlgShow({title:'Erledigt: '+title+'?',text:rows.map(r=>r[0]+': '+r[1]).join('\n')+'\n\nBitte prüfen, ob alles stimmt.',ok:'Weiter',cancel:'Abbrechen'});
  if(!a)return false;
@@ -2740,7 +2772,6 @@ async function undoCheck(i,t,p,k){
 /* Funktionen */
 function featureInUse(k){
  if(k==='swap')return openSwaps().length?openSwaps().length+' offene(s) Tauschangebot(e)':'';
- if(k==='jobs')return openJobs().length?openJobs().length+' offene Ausschreibung(en)':'';
  if(k==='money'){const n=plan.people.filter(p=>Math.abs(balance(p.id))>0.004).length;return n?n+' Geldkonto/-konten mit Guthaben':''}
  if(k==='away'){const t=iso(new Date());const n=plan.people.filter(p=>(p.away||[]).some(a=>a.t>=t)).length;return n?'eingetragene Abwesenheiten':''}
  if(k==='groups'){return plan.pools.length>1||plan.pools.some(q=>Object.values(q.w||{}).some(w=>w!==1&&w!==q.def))||plan.tasks.some(t=>t.who&&t.who.length)?'Gruppen, Anteile oder Teilnehmer-Einschränkungen':''}
