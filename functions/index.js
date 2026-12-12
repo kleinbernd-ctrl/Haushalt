@@ -2,6 +2,7 @@
 //
 // - Neue Ausschreibung (households/{hid}/market): sofort an die Angesprochenen
 // - Neue Aufgabe (Log-Eintrag „Aufgabe angelegt“): gesammelt, höchstens alle paar Minuten eine Mitteilung pro Person
+// - Erinnerung (Log-Eintrag „Erinnerung“, 🔔 in der App): sofort an die zuständige Person
 // - Zwischen 21 und 8 Uhr (Zeitzone des Empfängers) wird nichts verschickt, sondern morgens nachgeholt
 //
 // Die Gerätekennungen (Tokens) und Einstellungen legt die App in users/{uid}.push ab.
@@ -34,6 +35,15 @@ const SECRETS = [APNS_KEY, APNS_KEY_ID, APNS_TEAM_ID];
 
 exports.onTaskLog = onDocumentCreated({ document: 'households/{hid}/log/{logId}', secrets: SECRETS }, async (ev) => {
   const d = ev.data && ev.data.data();
+  if (d && d.act === 'Erinnerung') {
+    if (!d.toUid || d.toUid === d.uid) return;
+    await enqueue(ev.params.hid, {
+      id: 'n' + ev.params.logId, type: 'nudge', ts: Date.now(),
+      toUid: String(d.toUid), byUid: d.uid || '', byName: d.by || '', name: String(d.detail || 'Aufgabe')
+    });
+    await flush(ev.params.hid); // Erinnerungen sofort (nachts erst morgens)
+    return;
+  }
   if (!d || d.act !== 'Aufgabe angelegt') return;
   await enqueue(ev.params.hid, {
     id: 'l' + ev.params.logId, type: 'task', ts: Date.now(),
@@ -121,6 +131,14 @@ async function flush(hid) {
         if (authorUid === uid || !forMe) { i.sent.push(uid); return; }
         const by = (people.find(p => p.id === i.byPid) || {}).name || 'Jemand';
         out.push({ uid, kind: 'job', title: 'Neue Ausschreibung', body: by + ' schreibt „' + i.name + '“ aus. Wer zuerst übernimmt, bekommt sie.' });
+        i.sent.push(uid);
+      });
+
+      // Erinnerungen: nur an die zuständige Person
+      items.filter(i => i.type === 'nudge' && !i.sent.includes(uid)).forEach(i => {
+        if (i.toUid === uid && prefs.nudge !== false) {
+          out.push({ uid, kind: 'nudge', title: '🔔 Erinnerung', body: (i.byName || 'Jemand') + ' erinnert dich: „' + i.name + '“ ist dran.' });
+        }
         i.sent.push(uid);
       });
 
