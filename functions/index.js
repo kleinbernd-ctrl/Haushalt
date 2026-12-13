@@ -99,6 +99,15 @@ async function flush(hid) {
 
   // In einer Transaktion festlegen, wer was bekommt, und als verschickt markieren (keine doppelten Mitteilungen)
   const out = []; // {uid, title, body, kind}
+  // Texte der Mitteilungen je nach App-Sprache (users/{uid}.push.lang)
+  const TX = {
+    de:  { someone: 'Jemand', task1: 'Neue Aufgabe', taskN: n => n + ' neue Aufgaben', made1: (b, x) => b + ' hat „' + x + '“ angelegt.', madeN: (b, l) => b + ' hat neue Aufgaben angelegt: ' + l, job: 'Neue Ausschreibung', jobBody: (b, x) => b + ' schreibt „' + x + '“ aus. Wer zuerst übernimmt, bekommt sie.' },
+    swb: { someone: 'Ebber', task1: 'Neue Aufgab', taskN: n => n + ' neue Aufgaba', made1: (b, x) => b + ' hot „' + x + '“ aglegt.', madeN: (b, l) => b + ' hot neue Aufgaba aglegt: ' + l, job: 'Neue Ausschreibung', jobBody: (b, x) => b + ' schreibt „' + x + '“ aus. Wer zerscht zugreift, kriegt se.' },
+    en:  { someone: 'Someone', task1: 'New task', taskN: n => n + ' new tasks', made1: (b, x) => b + ' added “' + x + '”.', madeN: (b, l) => b + ' added new tasks: ' + l, job: 'New request', jobBody: (b, x) => b + ' is looking for someone to do “' + x + '”. First to accept gets it.' },
+    es:  { someone: 'Alguien', task1: 'Nueva tarea', taskN: n => n + ' tareas nuevas', made1: (b, x) => b + ' ha creado «' + x + '».', madeN: (b, l) => b + ' ha creado tareas nuevas: ' + l, job: 'Nueva solicitud', jobBody: (b, x) => b + ' busca a alguien para «' + x + '». Quien acepte primero se la queda.' },
+    fr:  { someone: 'Quelqu’un', task1: 'Nouvelle tâche', taskN: n => n + ' nouvelles tâches', made1: (b, x) => b + ' a créé « ' + x + ' ».', madeN: (b, l) => b + ' a créé de nouvelles tâches : ' + l, job: 'Nouvelle demande', jobBody: (b, x) => b + ' cherche quelqu’un pour « ' + x + ' ». Le premier qui accepte l’obtient.' },
+    zh:  { someone: '有人', task1: '新任务', taskN: n => n + ' 个新任务', made1: (b, x) => b + ' 创建了“' + x + '”。', madeN: (b, l) => b + ' 创建了新任务：' + l, job: '新的求助', jobBody: (b, x) => b + ' 正在找人完成“' + x + '”。先接受的人负责。' }
+  };
   await db.runTransaction(async tx => {
     out.length = 0;
     const ref = db.collection('pushQueue').doc(hid), snap = await tx.get(ref);
@@ -113,14 +122,15 @@ async function flush(hid) {
       const h = localHour(push.tz, new Date(now));
       if (h >= QUIET_FROM || h < QUIET_TO) continue;
       const me = pByUid[uid];
+      const L = TX[push.lang] || TX.de;
 
       // Ausschreibungen
       if (prefs.job !== false) items.filter(i => i.type === 'job' && !i.sent.includes(uid)).forEach(i => {
         const authorUid = uidByPid[i.byPid];
         const forMe = !i.to.length || (me && i.to.includes(me.id));
         if (authorUid === uid || !forMe) { i.sent.push(uid); return; }
-        const by = (people.find(p => p.id === i.byPid) || {}).name || 'Jemand';
-        out.push({ uid, kind: 'job', title: 'Neue Ausschreibung', body: by + ' schreibt „' + i.name + '“ aus. Wer zuerst übernimmt, bekommt sie.' });
+        const by = (people.find(p => p.id === i.byPid) || {}).name || L.someone;
+        out.push({ uid, kind: 'job', title: L.job, body: L.jobBody(by, i.name) });
         i.sent.push(uid);
       });
 
@@ -132,11 +142,11 @@ async function flush(hid) {
         (byAuthor[i.byUid] = byAuthor[i.byUid] || []).push(i);
       });
       Object.values(byAuthor).forEach(list => {
-        const by = list[0].byName || 'Jemand', n = list.length, names = list.map(i => i.name);
+        const by = list[0].byName || L.someone, n = list.length, names = list.map(i => i.name);
         out.push({
           uid, kind: 'task',
-          title: n === 1 ? 'Neue Aufgabe' : n + ' neue Aufgaben',
-          body: by + (n === 1 ? ' hat „' + names[0] + '“ angelegt.' : ' hat neue Aufgaben angelegt: ' + names.slice(0, 4).join(', ') + (n > 4 ? ' …' : ''))
+          title: n === 1 ? L.task1 : L.taskN(n),
+          body: n === 1 ? L.made1(by, names[0]) : L.madeN(by, names.slice(0, 4).join(', ') + (n > 4 ? ' …' : ''))
         });
         list.forEach(i => i.sent.push(uid));
       });

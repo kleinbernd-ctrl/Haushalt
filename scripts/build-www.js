@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..');
 const out = path.join(root, 'www');
 const files = [
   'index.html', 'datenschutz.html', 'manifest.json', 'intro.mp4',
-  'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'qrcode.js', 'logo.png', 'logo-dark.png'
+  'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'qrcode.js', 'logo.png', 'logo-dark.png', 'i18n.js'
 ];
 
 fs.rmSync(out, { recursive: true, force: true });
@@ -17,4 +17,7 @@ for (const f of files) {
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(out, f));
   else console.warn('fehlt:', f);
 }
+// Sprachdateien
+fs.mkdirSync(path.join(out, 'lang'));
+for (const f of fs.readdirSync(path.join(root, 'lang'))) if (/^[a-z]+\.json$/.test(f)) fs.copyFileSync(path.join(root, 'lang', f), path.join(out, 'lang', f));
 console.log('www/ gebaut mit', fs.readdirSync(out).length, 'Dateien');
