@@ -32,6 +32,21 @@ const SECRETS = [APNS_KEY, APNS_KEY_ID, APNS_TEAM_ID];
 
 /* ---------- Auslöser ---------- */
 
+// Texte für geänderte Aufgaben (pro Sprache)
+const CHG = {
+  de:  { t1: 'Aufgabe geändert', tN: n => n + ' Aufgaben geändert', b1: (b, x) => b + ' hat „' + x + '“ geändert.', bN: (b, l) => b + ' hat Aufgaben geändert: ' + l },
+  swb: { t1: 'Aufgab gändert', tN: n => n + ' Aufgaba gändert', b1: (b, x) => b + ' hot „' + x + '“ gändert.', bN: (b, l) => b + ' hot Aufgaba gändert: ' + l },
+  en:  { t1: 'Task changed', tN: n => n + ' tasks changed', b1: (b, x) => b + ' changed “' + x + '”.', bN: (b, l) => b + ' changed tasks: ' + l },
+  es:  { t1: 'Tarea modificada', tN: n => n + ' tareas modificadas', b1: (b, x) => b + ' ha modificado «' + x + '».', bN: (b, l) => b + ' ha modificado tareas: ' + l },
+  fr:  { t1: 'Tâche modifiée', tN: n => n + ' tâches modifiées', b1: (b, x) => b + ' a modifié « ' + x + ' ».', bN: (b, l) => b + ' a modifié des tâches : ' + l },
+  it:  { t1: 'Attività modificata', tN: n => n + ' attività modificate', b1: (b, x) => b + ' ha modificato «' + x + '».', bN: (b, l) => b + ' ha modificato attività: ' + l },
+  pt:  { t1: 'Tarefa alterada', tN: n => n + ' tarefas alteradas', b1: (b, x) => b + ' alterou “' + x + '”.', bN: (b, l) => b + ' alterou tarefas: ' + l },
+  hr:  { t1: 'Zadatak promijenjen', tN: n => 'Promijenjenih zadataka: ' + n, b1: (b, x) => b + ' je promijenio/la „' + x + '“.', bN: (b, l) => b + ' je promijenio/la zadatke: ' + l },
+  el:  { t1: 'Η εργασία άλλαξε', tN: n => n + ' εργασίες άλλαξαν', b1: (b, x) => 'Ο/Η ' + b + ' άλλαξε «' + x + '».', bN: (b, l) => 'Ο/Η ' + b + ' άλλαξε εργασίες: ' + l },
+  ja:  { t1: 'タスクが変更されました', tN: n => n + ' 件のタスクが変更されました', b1: (b, x) => b + ' さんが「' + x + '」を変更しました。', bN: (b, l) => b + ' さんがタスクを変更しました：' + l },
+  zh:  { t1: '任务已更改', tN: n => n + ' 个任务已更改', b1: (b, x) => b + ' 更改了“' + x + '”。', bN: (b, l) => b + ' 更改了任务：' + l }
+};
+
 exports.onTaskLog = onDocumentCreated({ document: 'households/{hid}/log/{logId}', secrets: SECRETS }, async (ev) => {
   const d = ev.data && ev.data.data();
   if (d && d.act === 'Erinnerung') {
@@ -43,9 +58,9 @@ exports.onTaskLog = onDocumentCreated({ document: 'households/{hid}/log/{logId}'
     await flush(ev.params.hid);
     return;
   }
-  if (!d || d.act !== 'Aufgabe angelegt') return;
+  if (!d || (d.act !== 'Aufgabe angelegt' && d.act !== 'Aufgabe geändert')) return;
   await enqueue(ev.params.hid, {
-    id: 'l' + ev.params.logId, type: 'task', ts: Date.now(),
+    id: 'l' + ev.params.logId, type: 'task', ts: Date.now(), chg: d.act === 'Aufgabe geändert',
     name: String(d.what || 'Aufgabe'), byUid: d.uid || '', byName: d.by || ''
   });
 });
@@ -155,18 +170,23 @@ async function flush(hid) {
       });
 
       // Neue Aufgaben, gesammelt pro Autor
-      const byAuthor = {};
+      const byAuthor = {}, C = CHG[push.lang] || CHG.de;
       items.filter(i => i.type === 'task' && !i.sent.includes(uid)).forEach(i => {
         if (i.byUid === uid || prefs.task === false) { i.sent.push(uid); return; }
         if (now - lastTask[i.byUid] < TASK_BATCH_MS) return; // es kommen evtl. noch mehr
-        (byAuthor[i.byUid] = byAuthor[i.byUid] || []).push(i);
+        { const key = i.byUid + (i.chg ? '|c' : '|n'); (byAuthor[key] = byAuthor[key] || []).push(i); }
       });
       Object.values(byAuthor).forEach(list => {
-        const by = list[0].byName || L.someone, n = list.length, names = list.map(i => i.name);
-        out.push({
+        const by = list[0].byName || L.someone, names = [...new Set(list.map(i => i.name))], n = names.length, chg = !!list[0].chg;
+        const nl = names.slice(0, 4).join(', ') + (n > 4 ? ' …' : '');
+        out.push(chg ? {
+          uid, kind: 'task',
+          title: n === 1 ? C.t1 : C.tN(n),
+          body: n === 1 ? C.b1(by, names[0]) : C.bN(by, nl)
+        } : {
           uid, kind: 'task',
           title: n === 1 ? L.task1 : L.taskN(n),
-          body: n === 1 ? L.made1(by, names[0]) : L.madeN(by, names.slice(0, 4).join(', ') + (n > 4 ? ' …' : ''))
+          body: n === 1 ? L.made1(by, names[0]) : L.madeN(by, nl)
         });
         list.forEach(i => i.sent.push(uid));
       });
