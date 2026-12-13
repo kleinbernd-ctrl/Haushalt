@@ -1,7 +1,8 @@
 # Sprachen
 
 Fairloop ist auf Deutsch geschrieben. Die anderen Sprachen kommen aus `lang/<code>.json`:
-`en` Englisch, `es` Spanisch, `fr` Französisch, `zh` Chinesisch (vereinfacht), `swb` Schwäbisch.
+`en` Englisch, `es` Spanisch, `fr` Französisch, `it` Italienisch, `pt` Portugiesisch (Brasilien), `hr` Kroatisch,
+`el` Griechisch, `ja` Japanisch, `zh` Chinesisch (vereinfacht), `swb` Schwäbisch.
 
 - `i18n.js` übersetzt die Oberfläche beim Anzeigen: Jeder Text wird im Wörterbuch nachgeschlagen,
   variable Teile (Namen, Zahlen, Daten) stehen dort als `{0}`, `{1}` … Unbekannte Texte bleiben deutsch.

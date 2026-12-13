@@ -6,14 +6,15 @@
    Neue Texte in index.html: `node scripts/i18n-extract.js` aktualisiert lang/_quellen.json,
    `node scripts/i18n-check.js` zeigt, was in welcher Sprache noch fehlt. */
 (function(){
- const LANGS=[['de','Deutsch'],['en','English'],['es','Español'],['fr','Français'],['zh','中文'],['swb','Schwäbisch']];
+ const LANGS=[['de','Deutsch'],['en','English'],['es','Español'],['fr','Français'],['it','Italiano'],['pt','Português'],['hr','Hrvatski'],['el','Ελληνικά'],['ja','日本語'],['zh','中文'],['swb','Schwäbisch']];
  const KEY='fl_lang';
  function detect(){
   try{const s=localStorage.getItem(KEY);if(s&&LANGS.some(l=>l[0]===s))return s}catch(e){}
   const list=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'de']).map(x=>String(x).toLowerCase());
   for(const n of list){
    if(n.startsWith('de'))return 'de';
-   for(const l of ['en','es','fr','zh'])if(n.startsWith(l))return l;
+   for(const l of ['en','es','fr','it','pt','hr','el','ja','zh'])if(n.startsWith(l))return l;
+   if(n.startsWith('bs')||n.startsWith('sr'))return 'hr';
   }
   return 'en';
  }
@@ -168,6 +169,6 @@
  }
  window.I18N={T,setLang,regArray,LANGS,get lang(){return lang},get ready(){return ready},translateAll,
   // Sprache für Datumsformate
-  get locale(){return {de:'de-DE',swb:'de-DE',en:'en-GB',es:'es-ES',fr:'fr-FR',zh:'zh-CN'}[lang]||'de-DE'}};
+  get locale(){return {de:'de-DE',swb:'de-DE',en:'en-GB',es:'es-ES',fr:'fr-FR',it:'it-IT',pt:'pt-BR',hr:'hr-HR',el:'el-GR',ja:'ja-JP',zh:'zh-CN'}[lang]||'de-DE'}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
