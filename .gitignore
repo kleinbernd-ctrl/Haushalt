@@ -5,3 +5,4 @@ push-einrichten.log
 ios-einrichten.log
 .functions-deployed
 .push-secrets-done
+node_modules
