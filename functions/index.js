@@ -34,6 +34,15 @@ const SECRETS = [APNS_KEY, APNS_KEY_ID, APNS_TEAM_ID];
 
 exports.onTaskLog = onDocumentCreated({ document: 'households/{hid}/log/{logId}', secrets: SECRETS }, async (ev) => {
   const d = ev.data && ev.data.data();
+  if (d && d.act === 'Erinnerung') {
+    // „Erinnern“-Knopf: Push sofort an die eine Person
+    await enqueue(ev.params.hid, {
+      id: 'r' + ev.params.logId, type: 'remind', ts: Date.now(),
+      to: String(d.detail || ''), name: String(d.what || 'Aufgabe'), byUid: d.uid || '', byName: d.by || ''
+    });
+    await flush(ev.params.hid);
+    return;
+  }
   if (!d || d.act !== 'Aufgabe angelegt') return;
   await enqueue(ev.params.hid, {
     id: 'l' + ev.params.logId, type: 'task', ts: Date.now(),
@@ -101,17 +110,17 @@ async function flush(hid) {
   const out = []; // {uid, title, body, kind}
   // Texte der Mitteilungen je nach App-Sprache (users/{uid}.push.lang)
   const TX = {
-    de:  { someone: 'Jemand', task1: 'Neue Aufgabe', taskN: n => n + ' neue Aufgaben', made1: (b, x) => b + ' hat „' + x + '“ angelegt.', madeN: (b, l) => b + ' hat neue Aufgaben angelegt: ' + l, job: 'Neue Ausschreibung', jobBody: (b, x) => b + ' schreibt „' + x + '“ aus. Wer zuerst übernimmt, bekommt sie.' },
-    swb: { someone: 'Ebber', task1: 'Neue Aufgab', taskN: n => n + ' neue Aufgaba', made1: (b, x) => b + ' hot „' + x + '“ aglegt.', madeN: (b, l) => b + ' hot neue Aufgaba aglegt: ' + l, job: 'Neue Ausschreibung', jobBody: (b, x) => b + ' schreibt „' + x + '“ aus. Wer zerscht zugreift, kriegt se.' },
-    en:  { someone: 'Someone', task1: 'New task', taskN: n => n + ' new tasks', made1: (b, x) => b + ' added “' + x + '”.', madeN: (b, l) => b + ' added new tasks: ' + l, job: 'New request', jobBody: (b, x) => b + ' is looking for someone to do “' + x + '”. First to accept gets it.' },
-    es:  { someone: 'Alguien', task1: 'Nueva tarea', taskN: n => n + ' tareas nuevas', made1: (b, x) => b + ' ha creado «' + x + '».', madeN: (b, l) => b + ' ha creado tareas nuevas: ' + l, job: 'Nueva solicitud', jobBody: (b, x) => b + ' busca a alguien para «' + x + '». Quien acepte primero se la queda.' },
-    fr:  { someone: 'Quelqu’un', task1: 'Nouvelle tâche', taskN: n => n + ' nouvelles tâches', made1: (b, x) => b + ' a créé « ' + x + ' ».', madeN: (b, l) => b + ' a créé de nouvelles tâches : ' + l, job: 'Nouvelle demande', jobBody: (b, x) => b + ' cherche quelqu’un pour « ' + x + ' ». Le premier qui accepte l’obtient.' },
-    it:  { someone: 'Qualcuno', task1: 'Nuova attività', taskN: n => n + ' nuove attività', made1: (b, x) => b + ' ha creato «' + x + '».', madeN: (b, l) => b + ' ha creato nuove attività: ' + l, job: 'Nuova richiesta', jobBody: (b, x) => b + ' cerca qualcuno per «' + x + '». Chi accetta per primo se la prende.' },
-    pt:  { someone: 'Alguém', task1: 'Nova tarefa', taskN: n => n + ' novas tarefas', made1: (b, x) => b + ' criou “' + x + '”.', madeN: (b, l) => b + ' criou novas tarefas: ' + l, job: 'Novo pedido', jobBody: (b, x) => b + ' procura alguém para “' + x + '”. Quem aceitar primeiro fica com ela.' },
-    hr:  { someone: 'Netko', task1: 'Novi zadatak', taskN: n => 'Novih zadataka: ' + n, made1: (b, x) => b + ' je dodao/la „' + x + '“.', madeN: (b, l) => b + ' je dodao/la nove zadatke: ' + l, job: 'Novi zahtjev', jobBody: (b, x) => b + ' traži nekoga za „' + x + '“. Tko prvi prihvati, preuzima.' },
-    el:  { someone: 'Κάποιος', task1: 'Νέα εργασία', taskN: n => n + ' νέες εργασίες', made1: (b, x) => 'Ο/Η ' + b + ' πρόσθεσε «' + x + '».', madeN: (b, l) => 'Ο/Η ' + b + ' πρόσθεσε νέες εργασίες: ' + l, job: 'Νέο αίτημα', jobBody: (b, x) => 'Ο/Η ' + b + ' ψάχνει κάποιον για «' + x + '». Όποιος δεχτεί πρώτος, την αναλαμβάνει.' },
-    ja:  { someone: '誰か', task1: '新しいタスク', taskN: n => '新しいタスク ' + n + ' 件', made1: (b, x) => b + ' さんが「' + x + '」を追加しました。', madeN: (b, l) => b + ' さんが新しいタスクを追加しました：' + l, job: '新しい依頼', jobBody: (b, x) => b + ' さんが「' + x + '」をやってくれる人を探しています。最初に受けた人が担当します。' },
-    zh:  { someone: '有人', task1: '新任务', taskN: n => n + ' 个新任务', made1: (b, x) => b + ' 创建了“' + x + '”。', madeN: (b, l) => b + ' 创建了新任务：' + l, job: '新的求助', jobBody: (b, x) => b + ' 正在找人完成“' + x + '”。先接受的人负责。' }
+    de:  { remindT: 'Erinnerung', remindB: (b, x) => b + ' erinnert dich an „' + x + '“. Schon erledigt? Dann bitte abhaken.', someone: 'Jemand', task1: 'Neue Aufgabe', taskN: n => n + ' neue Aufgaben', made1: (b, x) => b + ' hat „' + x + '“ angelegt.', madeN: (b, l) => b + ' hat neue Aufgaben angelegt: ' + l, job: 'Neue Ausschreibung', jobBody: (b, x) => b + ' schreibt „' + x + '“ aus. Wer zuerst übernimmt, bekommt sie.' },
+    swb: { remindT: 'Erinnerong', remindB: (b, x) => b + ' erinnert di an „' + x + '“. Scho gmacht? No bitte abhaka.', someone: 'Ebber', task1: 'Neue Aufgab', taskN: n => n + ' neue Aufgaba', made1: (b, x) => b + ' hot „' + x + '“ aglegt.', madeN: (b, l) => b + ' hot neue Aufgaba aglegt: ' + l, job: 'Neue Ausschreibung', jobBody: (b, x) => b + ' schreibt „' + x + '“ aus. Wer zerscht zugreift, kriegt se.' },
+    en:  { remindT: 'Reminder', remindB: (b, x) => b + ' reminds you about “' + x + '”. Already done? Then please check it off.', someone: 'Someone', task1: 'New task', taskN: n => n + ' new tasks', made1: (b, x) => b + ' added “' + x + '”.', madeN: (b, l) => b + ' added new tasks: ' + l, job: 'New request', jobBody: (b, x) => b + ' is looking for someone to do “' + x + '”. First to accept gets it.' },
+    es:  { remindT: 'Recordatorio', remindB: (b, x) => b + ' te recuerda «' + x + '». ¿Ya está hecho? Entonces márcalo.', someone: 'Alguien', task1: 'Nueva tarea', taskN: n => n + ' tareas nuevas', made1: (b, x) => b + ' ha creado «' + x + '».', madeN: (b, l) => b + ' ha creado tareas nuevas: ' + l, job: 'Nueva solicitud', jobBody: (b, x) => b + ' busca a alguien para «' + x + '». Quien acepte primero se la queda.' },
+    fr:  { remindT: 'Rappel', remindB: (b, x) => b + ' te rappelle « ' + x + ' ». Déjà fait ? Alors coche-le.', someone: 'Quelqu’un', task1: 'Nouvelle tâche', taskN: n => n + ' nouvelles tâches', made1: (b, x) => b + ' a créé « ' + x + ' ».', madeN: (b, l) => b + ' a créé de nouvelles tâches : ' + l, job: 'Nouvelle demande', jobBody: (b, x) => b + ' cherche quelqu’un pour « ' + x + ' ». Le premier qui accepte l’obtient.' },
+    it:  { remindT: 'Promemoria', remindB: (b, x) => b + ' ti ricorda «' + x + '». Già fatto? Allora spuntalo.', someone: 'Qualcuno', task1: 'Nuova attività', taskN: n => n + ' nuove attività', made1: (b, x) => b + ' ha creato «' + x + '».', madeN: (b, l) => b + ' ha creato nuove attività: ' + l, job: 'Nuova richiesta', jobBody: (b, x) => b + ' cerca qualcuno per «' + x + '». Chi accetta per primo se la prende.' },
+    pt:  { remindT: 'Lembrete', remindB: (b, x) => b + ' lembra você de “' + x + '”. Já fez? Então marque.', someone: 'Alguém', task1: 'Nova tarefa', taskN: n => n + ' novas tarefas', made1: (b, x) => b + ' criou “' + x + '”.', madeN: (b, l) => b + ' criou novas tarefas: ' + l, job: 'Novo pedido', jobBody: (b, x) => b + ' procura alguém para “' + x + '”. Quem aceitar primeiro fica com ela.' },
+    hr:  { remindT: 'Podsjetnik', remindB: (b, x) => b + ' te podsjeća na „' + x + '“. Već obavljeno? Onda označi.', someone: 'Netko', task1: 'Novi zadatak', taskN: n => 'Novih zadataka: ' + n, made1: (b, x) => b + ' je dodao/la „' + x + '“.', madeN: (b, l) => b + ' je dodao/la nove zadatke: ' + l, job: 'Novi zahtjev', jobBody: (b, x) => b + ' traži nekoga za „' + x + '“. Tko prvi prihvati, preuzima.' },
+    el:  { remindT: 'Υπενθύμιση', remindB: (b, x) => 'Ο/Η ' + b + ' σου θυμίζει «' + x + '». Έγινε ήδη; Τότε τσέκαρέ το.', someone: 'Κάποιος', task1: 'Νέα εργασία', taskN: n => n + ' νέες εργασίες', made1: (b, x) => 'Ο/Η ' + b + ' πρόσθεσε «' + x + '».', madeN: (b, l) => 'Ο/Η ' + b + ' πρόσθεσε νέες εργασίες: ' + l, job: 'Νέο αίτημα', jobBody: (b, x) => 'Ο/Η ' + b + ' ψάχνει κάποιον για «' + x + '». Όποιος δεχτεί πρώτος, την αναλαμβάνει.' },
+    ja:  { remindT: 'リマインダー', remindB: (b, x) => b + ' さんから「' + x + '」のリマインダーです。終わっていたらチェックしてください。', someone: '誰か', task1: '新しいタスク', taskN: n => '新しいタスク ' + n + ' 件', made1: (b, x) => b + ' さんが「' + x + '」を追加しました。', madeN: (b, l) => b + ' さんが新しいタスクを追加しました：' + l, job: '新しい依頼', jobBody: (b, x) => b + ' さんが「' + x + '」をやってくれる人を探しています。最初に受けた人が担当します。' },
+    zh:  { remindT: '提醒', remindB: (b, x) => b + ' 提醒你完成“' + x + '”。已经完成了？请打勾。', someone: '有人', task1: '新任务', taskN: n => n + ' 个新任务', made1: (b, x) => b + ' 创建了“' + x + '”。', madeN: (b, l) => b + ' 创建了新任务：' + l, job: '新的求助', jobBody: (b, x) => b + ' 正在找人完成“' + x + '”。先接受的人负责。' }
   };
   await db.runTransaction(async tx => {
     out.length = 0;
@@ -136,6 +145,12 @@ async function flush(hid) {
         if (authorUid === uid || !forMe) { i.sent.push(uid); return; }
         const by = (people.find(p => p.id === i.byPid) || {}).name || L.someone;
         out.push({ uid, kind: 'job', title: L.job, body: L.jobBody(by, i.name) });
+        i.sent.push(uid);
+      });
+
+      // Erinnerungen an eine bestimmte Person
+      items.filter(i => i.type === 'remind' && !i.sent.includes(uid)).forEach(i => {
+        if (uidByPid[i.to] === uid && i.byUid !== uid) out.push({ uid, kind: 'remind', title: L.remindT, body: L.remindB(i.byName || L.someone, i.name) });
         i.sent.push(uid);
       });
 
