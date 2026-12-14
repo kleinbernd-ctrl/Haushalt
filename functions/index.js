@@ -8,6 +8,7 @@
 
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
+const { onRequest } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const { defineSecret } = require('firebase-functions/params');
 const admin = require('firebase-admin');
@@ -255,3 +256,22 @@ async function sendToUser(uid, u, m) {
   }
   if (Object.keys(upd).length) await db.collection('users').doc(uid).update(upd);
 }
+
+// Besucherzähler: index.html ruft diese Adresse bei jedem Seitenaufruf bzw. App-Start auf.
+// Gespeichert wird nur die Anzahl je Tag (Zeitzone Berlin) in stats/_visits, getrennt nach web/app.
+// Keine IP-Adresse, keine Gerätekennung. Der Entwicklerbereich liest stats/_visits mit aus.
+exports.visit = onRequest({ cors: true, invoker: 'public', memory: '128MiB' }, async (req, res) => {
+  if (req.method !== 'POST' && req.method !== 'GET') { res.status(405).end(); return; }
+  const src = req.query.s === 'app' ? 'app' : 'web';
+  const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }); // JJJJ-MM-TT
+  const inc = admin.firestore.FieldValue.increment(1);
+  try {
+    await db.collection('stats').doc('_visits').set(
+      { total: inc, [src]: inc, days: { [day]: { v: inc, [src]: inc } }, lastVisit: Date.now() },
+      { merge: true });
+    res.status(204).end();
+  } catch (e) {
+    console.error('visit', e);
+    res.status(500).end();
+  }
+});
