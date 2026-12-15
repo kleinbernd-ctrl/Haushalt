@@ -21,3 +21,13 @@ for (const f of files) {
 fs.mkdirSync(path.join(out, 'lang'));
 for (const f of fs.readdirSync(path.join(root, 'lang'))) if (/^[a-z]+\.json$/.test(f)) fs.copyFileSync(path.join(root, 'lang', f), path.join(out, 'lang', f));
 console.log('www/ gebaut mit', fs.readdirSync(out).length, 'Dateien');
+
+// iPhone-Startbildschirm: leere Fläche in Systemfarbe (hell weiß, dunkel schwarz) statt des Capacitor-Logos,
+// damit der Übergang zur Startanimation nicht aufblinkt
+const assets = path.join(root, 'ios/App/App/Assets.xcassets');
+if (fs.existsSync(assets)) {
+  const splash = path.join(assets, 'Splash.imageset');
+  fs.rmSync(splash, { recursive: true, force: true });
+  fs.cpSync(path.join(root, 'resources/Splash'), splash, { recursive: true });
+  console.log('Startbildschirm aktualisiert');
+}

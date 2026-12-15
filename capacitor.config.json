@@ -3,7 +3,6 @@
   "appName": "Fairloop",
   "webDir": "www",
   "ios": {
-    "contentInset": "never",
-    "backgroundColor": "#FFFFFF"
+    "contentInset": "never"
   }
 }
