@@ -21,6 +21,7 @@ setkey NSCalendarsFullAccessUsageDescription "Fairloop trägt deine Haushaltsauf
 setkey NSCalendarsUsageDescription "Fairloop trägt deine Haushaltsaufgaben in den Kalender „Fairloop“ ein und hält ihn aktuell."
 setkey NSRemindersFullAccessUsageDescription "Fairloop legt deine offenen Haushaltsaufgaben in der Erinnerungen-Liste „Fairloop“ an."
 setkey NSRemindersUsageDescription "Fairloop legt deine offenen Haushaltsaufgaben in der Erinnerungen-Liste „Fairloop“ an."
+setkey NSCameraUsageDescription "Fairloop nutzt die Kamera, wenn du ein Foto als Anleitung zu einer Aufgabe aufnimmst."
 # Push-Mitteilungen: Gerätekennung von iOS an Capacitor weiterreichen (nur einmal einfügen)
 AD=ios/App/App/AppDelegate.swift
 if [ -f "$AD" ] && ! grep -q capacitorDidRegisterForRemoteNotifications "$AD"; then
@@ -86,7 +87,7 @@ fi
 i=0; for l in de en es fr it pt hr el ja zh-Hans; do /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations:$i string $l" "$PL"; i=$((i+1)); done
 echo "Sprachen eingetragen: de en es fr it pt hr el ja zh-Hans"
 PBX=ios/App/App.xcodeproj/project.pbxproj
-sed -i '' -e 's/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = 1.0;/' -e "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $(date +%Y%m%d%H%M);/" "$PBX"
+sed -i '' -e 's/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = 1.0;/' -e 's/TARGETED_DEVICE_FAMILY = [^;]*;/TARGETED_DEVICE_FAMILY = 1;/' -e "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $(date +%Y%m%d%H%M);/" "$PBX"
 echo "Store-Version 1.0, Build $(date +%Y%m%d%H%M)"
 echo "== Fertig, öffne Xcode =="
 npx cap open ios
