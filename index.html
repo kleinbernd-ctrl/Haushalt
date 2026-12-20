@@ -3100,8 +3100,8 @@ function acctLabel(){return !user?'':isTestAcc()?I18N.T('Test-Konto'):user.isAno
 function guestBox(){return `<div class="box" style="margin-top:10px;border:1.5px solid var(--acc)"><b>🔒 Konto erstellen</b><div class="muted small" style="margin-top:4px">Du nutzt Fairloop ohne Konto. Deine Daten hängen an diesem Gerät. Erstelle ein Konto mit E-Mail und Passwort – alles bleibt erhalten, und du kannst andere einladen, Aufgaben teilen und dich auf weiteren Geräten anmelden.</div><button class="btn pri sm" style="margin-top:8px" data-a="secure">Konto sichern</button></div>`}
 async function secureAccount(why){
  if(!isGuest())return;
- const intro=why==='invite'?'Um andere in deinen Haushalt einzuladen, brauchst du ein Konto. ':why==='share'?'Um Aufgaben mit anderen zu teilen, brauchst du ein Konto. ':'';
- const em=await dlgShow({title:'🔒 Konto erstellen',text:intro+'Alles, was du bisher eingerichtet hast, bleibt erhalten. Deine E-Mail:',input:lf.em||'',inputType:'email',ok:'Weiter',cancel:'Abbrechen'});
+ const intro=why==='invite'?'Zum Einladen brauchst du ein Konto.\n\n':why==='share'?'Zum Teilen brauchst du ein Konto.\n\n':'';
+ const em=await dlgShow({title:'🔒 Konto erstellen',text:intro+'Mit E-Mail und Passwort kannst du:\n• andere in den Haushalt einladen\n• Aufgaben per Messenger teilen\n• dich auf weiteren Geräten anmelden\n• bei verlorenem Handy oder gelöschter App weitermachen\n\nAlles bisher Eingerichtete bleibt erhalten. Deine E-Mail:',input:lf.em||'',inputType:'email',ok:'Weiter',cancel:'Abbrechen'});
  if(!em||!String(em).trim())return;
  const pw=await dlgShow({title:'Passwort wählen',text:'Mindestens 6 Zeichen. Mit „Konto erstellen“ akzeptierst du die Nutzungsbedingungen und bestätigst, die Datenschutzerklärung gelesen zu haben (beides unter Einstellungen → Hilfe und Rechtliches).',input:'',inputType:'password',ok:'Konto erstellen',cancel:'Abbrechen'});
  if(!pw)return;
