@@ -11,6 +11,7 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { onRequest } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const { defineSecret } = require('firebase-functions/params');
+const functionsV1 = require('firebase-functions/v1'); // Auth-Auslöser „neues Konto“ gibt es nur in v1
 const admin = require('firebase-admin');
 const http2 = require('http2');
 const crypto = require('crypto');
@@ -262,6 +263,14 @@ async function sendToUser(uid, u, m) {
 // Keine IP-Adresse, keine Gerätekennung. Der Entwicklerbereich liest stats/_visits mit aus.
 exports.visit = onRequest({ cors: true, invoker: 'public', memory: '128MiB' }, async (req, res) => {
   if (req.method !== 'POST' && req.method !== 'GET') { res.status(405).end(); return; }
+  // Gast-Konto wurde mit E-Mail gesichert: nur Zähler in stats/_signups
+  if (req.query.ev === 'secured') {
+    try {
+      await db.collection('stats').doc('_signups').set({ secured: admin.firestore.FieldValue.increment(1) }, { merge: true });
+      res.status(204).end();
+    } catch (e) { console.error('secured', e); res.status(500).end(); }
+    return;
+  }
   const src = req.query.s === 'app' ? 'app' : 'web';
   const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }); // JJJJ-MM-TT
   const inc = admin.firestore.FieldValue.increment(1);
@@ -274,4 +283,17 @@ exports.visit = onRequest({ cors: true, invoker: 'public', memory: '128MiB' }, a
     console.error('visit', e);
     res.status(500).end();
   }
+});
+
+// Registrierungszähler: jedes neue Konto (mit E-Mail oder als Gast ohne Konto) erhöht nur einen Tageszähler
+// in stats/_signups. Keine Nutzer-ID, keine E-Mail, keine Gerätedaten – reine Zählung, deshalb auch ohne
+// Statistik-Zustimmung. Der Entwicklerbereich zeigt „Neue Konten pro Tag“.
+exports.countSignup = functionsV1.region(REGION).auth.user().onCreate(async (user) => {
+  const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  const inc = admin.firestore.FieldValue.increment(1);
+  const guest = !(user.providerData && user.providerData.length) && !user.email;
+  const kind = guest ? 'guests' : 'email';
+  await db.collection('stats').doc('_signups').set(
+    { total: inc, [kind]: inc, days: { [day]: { n: inc, [guest ? 'g' : 'e']: inc } } },
+    { merge: true });
 });

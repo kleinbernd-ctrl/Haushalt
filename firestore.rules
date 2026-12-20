@@ -1,0 +1,107 @@
+rules_version = '2';
+
+// Fairloop – Firestore-Regeln
+// Ausrollen: npm run deploy:rules  (oder in der Firebase-Konsole → Firestore → Regeln einfügen und veröffentlichen)
+// Vorher die aktuellen Regeln aus der Konsole sichern, falls etwas nicht passt.
+//
+// Grundsatz: Jedes Konto sieht nur seine eigenen Daten und die Haushalte, in denen es Mitglied ist.
+// Die Cloud Functions laufen mit Admin-Rechten und sind von diesen Regeln nicht betroffen
+// (pushQueue, stats/_visits, stats/_signups).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    // Betreiber (Entwicklerbereich, Feedback) – gleiche Adresse wie OPERATOR.email in index.html
+    function isOperator() {
+      return signedIn() && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'berndklein@ymail.com';
+    }
+    function hh(hid) { return get(/databases/$(database)/documents/households/$(hid)).data; }
+    function isMemberOf(hid) { return signedIn() && uid() in hh(hid).members; }
+    // Nach einem Batch (Haushalt anlegen, Code erneuern): Stand nach dem Schreiben prüfen
+    function isMemberAfter(hid) { return signedIn() && uid() in getAfter(/databases/$(database)/documents/households/$(hid)).data.members; }
+
+    // ---------- Konten ----------
+    match /users/{userId} {
+      allow read, write: if signedIn() && uid() == userId;
+    }
+
+    // ---------- Einladungscodes ----------
+    // Lesen nur einzeln (zum Beitreten), keine Liste aller Codes
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['hid'])
+        && isMemberAfter(request.resource.data.hid);
+      allow delete: if signedIn() && isMemberOf(resource.data.hid);
+    }
+
+    // ---------- Haushalte ----------
+    match /households/{hid} {
+      function isMember() { return signedIn() && uid() in resource.data.members; }
+      function owner() { return resource.data.get('owner', resource.data.members.size() > 0 ? resource.data.members[0] : ''); }
+      function newOwner() { return request.resource.data.get('owner', ''); }
+      function oldOwnerField() { return resource.data.get('owner', ''); }
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+      // Ersteller-Feld: darf nur der Ersteller weitergeben; ältere Haushalte ohne Feld bekommen das erste Konto
+      function ownerOk() {
+        return !('owner' in changed())
+          || (oldOwnerField() == '' && newOwner() == resource.data.members[0])
+          || (oldOwnerField() == uid() && newOwner() in request.resource.data.members);
+      }
+      // Den Ersteller kann nur er selbst aus dem Haushalt nehmen (beim Verlassen gibt die App die Rolle weiter)
+      function ownerStays() {
+        return oldOwnerField() == '' || oldOwnerField() == uid()
+          || oldOwnerField() in request.resource.data.members;
+      }
+      // Beitreten mit Einladungscode: nur sich selbst hinzufügen, Code muss zum Haushalt passen
+      function isJoining() {
+        return signedIn() && !(uid() in resource.data.members)
+          && changed().hasOnly(['members', 'joinCode', 'memberInfo'])
+          && request.resource.data.members.hasAll(resource.data.members)
+          && request.resource.data.members.removeAll(resource.data.members).hasOnly([uid()])
+          && request.resource.data.joinCode == resource.data.code;
+      }
+
+      // Nicht vorhandene Haushalte darf jeder abfragen: so merkt die App, dass ein Haushalt gelöscht wurde
+      allow get: if isMember() || (signedIn() && resource == null);
+      allow create: if signedIn() && request.resource.data.members == [uid()]
+        && request.resource.data.get('owner', uid()) == uid();
+      allow update: if (isMember() && ownerOk() && ownerStays()) || isJoining();
+      // Löschen: nur der Ersteller – oder das letzte verbliebene Konto (z. B. beim Konto löschen)
+      allow delete: if isMember() && (owner() == uid() || resource.data.members == [uid()]);
+
+      // Alle Unterlisten (checks, chat, log, swaps, payouts, shop, timers, photos, photoMeta, proposals, market)
+      match /{sub}/{docId} {
+        allow read, write: if isMemberOf(hid);
+      }
+    }
+
+    // ---------- Nutzungsstatistik ----------
+    // stats/{hid}: Zähler pro Haushalt (nur mit Zustimmung), stats/_visits und stats/_signups schreiben nur die Cloud Functions
+    match /stats/{docId} {
+      allow read: if isOperator();
+      allow write: if signedIn() && !docId.matches('_.*') && isMemberOf(docId);
+    }
+    match /stats_users/{userId} {
+      allow read: if isOperator();
+      allow write: if signedIn() && uid() == userId;
+    }
+
+    // ---------- Feedback ----------
+    match /feedback/{id} {
+      allow create: if signedIn();
+      allow read, update, delete: if isOperator();
+    }
+
+    // ---------- Alte Version (Import des früheren Plans, nur Betreiber) ----------
+    match /config/{doc} {
+      allow read: if isOperator();
+    }
+    match /checks/{doc} {
+      allow read: if isOperator();
+    }
+  }
+}

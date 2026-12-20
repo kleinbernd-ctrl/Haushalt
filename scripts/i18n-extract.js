@@ -9,8 +9,8 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const OUT = process.argv[3] || path.join(ROOT, 'lang', '_quellen.json');
 const html = fs.readFileSync(process.argv[2] || path.join(ROOT, 'index.html'), 'utf8');
-const m = html.match(/<script>([\s\S]*)<\/script>/);
-const src = m[1];
+// die eigentliche App ist das längste eingebettete <script> (davor steht ein kurzes Start-Skript)
+const src = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x => x[1]).sort((a, b) => b.length - a.length)[0];
 const ast = acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'script' });
 
 const HOLE = '\u0001'; // Platzhalter für einfachen Ausdruck (Text)

@@ -8,9 +8,11 @@
     "ios": "npm run build && npx cap sync ios && npx cap open ios",
     "sync": "npm run build && npx cap sync ios",
     "deploy:functions": "cd functions && npm install && cd .. && npx firebase-tools deploy --only functions",
-    "i18n": "node scripts/i18n-extract.js && node scripts/i18n-check.js"
+    "i18n": "node scripts/i18n-extract.js && node scripts/i18n-check.js",
+    "deploy:rules": "npx firebase-tools deploy --only firestore:rules"
   },
   "dependencies": {
+    "@capacitor-firebase/app-check": "^8.7.0",
     "@capacitor/core": "^8.5.0",
     "@capacitor/haptics": "^8.0.0",
     "@capacitor/ios": "^8.5.0",

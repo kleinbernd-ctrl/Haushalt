@@ -21,6 +21,7 @@ Sprache im Projekt: Deutsch (Code-Kommentare, Commits, Doku, Oberfläche).
 | `scripts/build-www.js` | kopiert die Web-Dateien nach `www/` für Capacitor. Neue Dateien hier ergänzen |
 | `iOS-aktualisieren.command` | Doppelklick auf dem Mac: Pull, Build, Info.plist/Entitlements, Functions-Deploy, öffnet Xcode |
 | `datenschutz.html` | Datenschutzerklärung |
+| `firestore.rules` | Firestore-Regeln (`npm run deploy:rules`), Tests liefen im Emulator |
 | `.well-known/` | Apple App Site Association (Passwörter-App) |
 
 `www/` und `node_modules/` sind nicht eingecheckt.
@@ -46,6 +47,7 @@ npm run sync               # build + npx cap sync ios
 npm run ios                # build + sync + Xcode öffnen
 npm run i18n               # Texte sammeln, fehlende Übersetzungen anzeigen
 npm run deploy:functions   # Cloud Functions hochladen
+npm run deploy:rules       # Firestore-Regeln hochladen
 ```
 
 ## Weitere Anleitungen
@@ -53,6 +55,7 @@ npm run deploy:functions   # Cloud Functions hochladen
 - [IOS.md](IOS.md): iOS-App bauen, Signieren, Associated Domains
 - [PUSH.md](PUSH.md): Push-Mitteilungen, Firebase Blaze, APNs-Schlüssel, Firestore-Regeln
 - [SPRACHEN.md](SPRACHEN.md): Übersetzungen
+- [VERSION-1.0.1.md](VERSION-1.0.1.md): Konsolen-Schritte für 1.0.1 (Regeln, App Check, Functions)
 
 ## Nicht ins Repo
 
