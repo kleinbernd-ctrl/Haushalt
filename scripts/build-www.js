@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..');
 const out = path.join(root, 'www');
 const files = [
   'index.html', 'datenschutz.html', 'manifest.json', 'intro.mp4',
-  'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'qrcode.js', 'logo.png', 'logo-dark.png', 'i18n.js'
+  'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'qrcode.js', 'logo.png', 'logo-dark.png', 'i18n.js', 'app-store-badge-de.svg'
 ];
 
 fs.rmSync(out, { recursive: true, force: true });
