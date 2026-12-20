@@ -1035,7 +1035,7 @@ function viewLogin(){
 }
 function viewSetup(){
  return `<div class="box"><div class="muted small">Angemeldet als ${esc(acctLabel())}</div>${authMsg?`<div class="err">${esc(authMsg)}</div>`:''}</div>
- <h2>Neuen Haushalt anlegen</h2><div class="box"><div class="muted small">Einrichtung · Schritt 1 von 6</div><div class="wizbar"><i style="width:16.7%"></i></div>
+ <h2>Neuen Haushalt anlegen</h2><div class="box"><div class="muted small">Einrichtung · Schritt 1 von ${wizN()}</div><div class="wizbar"><i style="width:${100/wizN()}%"></i></div>
  <label class="f" for="hn">Name des Haushalts</label><input id="hn" class="inp" placeholder="z. B. Familie Klein oder WG Uhlandstraße" autocomplete="off">
  <label class="f" for="myName">Dein Name</label><input id="myName" class="inp" placeholder="So erscheinst du im Plan" autocomplete="given-name">
  <div class="muted small" style="margin-top:8px">Danach legst du die Personen an, lädst andere ein und wählst die Funktionen.</div>
@@ -2647,7 +2647,7 @@ async function about(){
 function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
 const SHARE_ICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8"/></svg>';
 function installStepsHtml(){
- if(isStandalone())return `<div class="small">Fairloop läuft auf diesem Gerät schon als App vom Startbildschirm. 👍</div>`;
+ if(isStandalone()||isNative())return `<div class="small">Fairloop läuft auf diesem Gerät schon als App vom Startbildschirm. 👍</div>`;
  if(instEvt)return `<div class="small">Ein Tipp genügt, dann liegt Fairloop als App-Icon auf deinem Startbildschirm.</div><button class="btn pri wide" data-a="installNow" style="margin-top:10px">Zum Startbildschirm hinzufügen</button>`;
  if(APP_STORE_LIVE&&isIOSWeb())return `<div class="small">Fairloop gibt es kostenlos im App Store. Die iPhone-App kann zusätzlich Push-Mitteilungen, Erinnerungen und Kalender.</div>${appStoreBadge()}`;
  if(isIOS())return `<div class="small">So legst du Fairloop als App-Icon auf den Home-Bildschirm (Safari, ab iOS 16.4 auch Chrome):</div>
@@ -2658,12 +2658,12 @@ function installStepsHtml(){
 }
 async function installNow(){if(!instEvt){render();return}const ev=instEvt;ev.prompt();try{await ev.userChoice}catch(e){}instEvt=null;render()}
 function installHelp(){if(instEvt){installNow();return}const d=document.createElement('div');d.innerHTML=installStepsHtml();uiAlert(d.textContent.replace(/\s+/g,' ').replace(/ (\d) /g,'\n$1. ').trim(),'Als App installieren')}
-function installBox(){return isStandalone()?'':`<h2>${APP_STORE_LIVE&&isIOSWeb()?'iPhone-App laden':'Als App installieren'}</h2><div class="box">${installStepsHtml()}</div>`}
+function installBox(){return isStandalone()||isNative()?'':`<h2>${APP_STORE_LIVE&&isIOSWeb()?'iPhone-App laden':'Als App installieren'}</h2><div class="box">${installStepsHtml()}</div>`}
 
 /* Einrichtungsassistent */
 function wizSet(n){wiz=n?Object.assign({},wiz||{},{step:n}):null;try{n?localStorage.setItem('hh_wiz_'+hid,String(n)):localStorage.removeItem('hh_wiz_'+hid)}catch(e){}render();window.scrollTo(0,0)}
 function viewWiz(){
- const s=wiz.step,N=6;
+ const s=wiz.step,N=wizN();
  let h=`<div class="box">${isTestAcc()?'<div class="row"><span class="tag warn">Testmodus</span><span class="sp"></span><button class="link" data-a="logout">Test beenden</button></div>':''}<div class="muted small">Einrichtung · Schritt ${s} von ${N}</div><div class="wizbar"><i style="width:${s/N*100}%"></i></div>`;
  const nav=(next,extra)=>`<div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn" data-a="wizBack">Zurück</button><span class="sp"></span>${extra||''}<button class="btn pri" data-a="wizNext">${next||'Weiter'}</button></div>`;
  if(s===2){
@@ -2685,11 +2685,12 @@ function viewWiz(){
  if(s===5){
   h+=`<h2 style="margin-top:8px">Erinnerungen & Kalender</h2><div class="muted small">Fairloop kann dich an deine offenen Aufgaben erinnern und sie in deinen Kalender eintragen. Alles lässt sich später unter Einstellungen → Kalender & Erinnerungen ändern.</div>`;
   h+=isNative()?viewNative():(F('cal')?`<div style="margin-top:10px">${viewCal()}</div>`:`<div class="muted small" style="margin-top:10px">Im Browser gibt es Erinnerungen über die iPhone-App. Den Kalender-Export kannst du unter Einstellungen → Funktionen einschalten.</div>`);
-  return h+nav()+`</div>`;
+  return h+nav(isNative()?'Fertig':'')+`</div>`;
  }
  h+=(APP_STORE_LIVE&&isIOSWeb()?`<h2 style="margin-top:8px">Fairloop als iPhone-App</h2>`:`<h2 style="margin-top:8px">Fairloop auf den Startbildschirm</h2><div class="muted small" style="margin-bottom:8px">Dann öffnest du Fairloop wie jede andere App, ohne Browser und ohne den Link zu suchen.</div>`)+installStepsHtml();
  return h+nav('Fertig',isStandalone()?'':'<button class="btn" data-a="wizDone">Später</button>')+`</div>`;
 }
+function wizN(){return isNative()?5:6}
 async function wizAction(a,v){
  const s=wiz.step;
  if(a==='wizBack'){if(s===2){uiAlert('Name und Haushalt sind schon angelegt. Ändern kannst du sie später unter Einstellungen → Haushalt & Konto.');return}wizSet(s-1);return}
@@ -2702,7 +2703,7 @@ async function wizAction(a,v){
   if(s===2&&!plan.people.length){uiAlert('Bitte lege mindestens eine Person an.');return}
   if(s===4&&wiz.feat){plan.features=Object.assign({},wiz.feat);assignCache=null;logEntry('Funktionen gewählt','Einrichtung','');savePlan()}
   if(s===5){try{readNative()}catch(e){}}
-  if(s<6){wizSet(s+1);return}
+  if(s<wizN()){wizSet(s+1);return}
  }
  if(a==='wizNext'||a==='wizDone'){wizSet(0);tab='week';persist();render();toast('Fertig eingerichtet. Viel Spaß mit Fairloop!')}
 }
