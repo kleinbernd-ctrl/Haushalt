@@ -1035,7 +1035,7 @@ function viewLogin(){
 }
 function viewSetup(){
  return `<div class="box"><div class="muted small">Angemeldet als ${esc(acctLabel())}</div>${authMsg?`<div class="err">${esc(authMsg)}</div>`:''}</div>
- <h2>Neuen Haushalt anlegen</h2><div class="box"><div class="muted small">Einrichtung · Schritt 1 von 5</div><div class="wizbar"><i style="width:20%"></i></div>
+ <h2>Neuen Haushalt anlegen</h2><div class="box"><div class="muted small">Einrichtung · Schritt 1 von 6</div><div class="wizbar"><i style="width:16.7%"></i></div>
  <label class="f" for="hn">Name des Haushalts</label><input id="hn" class="inp" placeholder="z. B. Familie Klein oder WG Uhlandstraße" autocomplete="off">
  <label class="f" for="myName">Dein Name</label><input id="myName" class="inp" placeholder="So erscheinst du im Plan" autocomplete="given-name">
  <div class="muted small" style="margin-top:8px">Danach legst du die Personen an, lädst andere ein und wählst die Funktionen.</div>
@@ -2673,7 +2673,7 @@ function viewWiz(){
   return h+nav()+`</div>`;
  }
  if(s===3){
-  h+=`<h2 style="margin-top:8px">Andere einladen</h2><div class="muted small">Wer ein eigenes Handy hat, bekommt eine Einladung mit Link und Code. Danach erstellt die Person ein Konto, tritt bei und wählt ihren Namen. Kinder ohne Handy musst du nicht einladen.</div><div class="code">${esc(plan.code)}</div><button class="btn pri wide" data-a="wizInvite">Einladung teilen</button><button class="btn wide" data-a="qrShow" style="margin-top:8px">QR-Code zeigen</button><div class="muted small" style="margin-top:6px">Per WhatsApp, Signal, E-Mail, SMS und mehr. Den Code findest du später auch unter Einstellungen → Haushalt & Konto.</div>`;
+  h+=`<h2 style="margin-top:8px">Andere einladen</h2><div class="muted small">Wer ein eigenes Handy hat, bekommt eine Einladung mit Link und Code. Danach erstellt die Person ein Konto, tritt bei und wählt ihren Namen. Kinder ohne Handy musst du nicht einladen.</div>${isGuest()?'<div class="muted small" style="margin-top:6px">🔒 Zum Einladen sicherst du zuerst dein Konto mit E-Mail und Passwort – alles bisher Eingerichtete bleibt erhalten. Du kannst diesen Schritt auch überspringen und später einladen.</div>':''}<div class="code">${esc(plan.code)}</div><button class="btn pri wide" data-a="wizInvite">Einladung teilen</button><button class="btn wide" data-a="qrShow" style="margin-top:8px">QR-Code zeigen</button><div class="muted small" style="margin-top:6px">Per WhatsApp, Signal, E-Mail, SMS und mehr. Den Code findest du später auch unter Einstellungen → Haushalt & Konto.</div>`;
   return h+nav('Weiter','<button class="btn" data-a="wizNext">Später</button>')+`</div>`;
  }
  if(s===4){
