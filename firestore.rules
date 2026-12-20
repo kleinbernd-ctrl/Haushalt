@@ -62,7 +62,8 @@ service cloud.firestore {
           && changed().hasOnly(['members', 'joinCode', 'memberInfo'])
           && request.resource.data.members.hasAll(resource.data.members)
           && request.resource.data.members.removeAll(resource.data.members).hasOnly([uid()])
-          && request.resource.data.joinCode == resource.data.code;
+          && request.resource.data.joinCode == resource.data.code
+          && request.resource.data.get('memberInfo', {}).diff(resource.data.get('memberInfo', {})).affectedKeys().hasOnly([uid()]);
       }
 
       // Nicht vorhandene Haushalte darf jeder abfragen: so merkt die App, dass ein Haushalt gelöscht wurde
@@ -84,15 +85,19 @@ service cloud.firestore {
     match /stats/{docId} {
       allow read: if isOperator();
       allow write: if signedIn() && !docId.matches('_.*') && isMemberOf(docId);
+      allow delete: if isOperator();
     }
     match /stats_users/{userId} {
       allow read: if isOperator();
       allow write: if signedIn() && uid() == userId;
+      allow delete: if isOperator();
     }
 
     // ---------- Feedback ----------
     match /feedback/{id} {
-      allow create: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 4000;
       allow read, update, delete: if isOperator();
     }
 
