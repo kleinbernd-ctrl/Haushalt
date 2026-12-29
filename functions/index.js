@@ -2,6 +2,7 @@
 //
 // - Neue Ausschreibung (households/{hid}/market): sofort an die Angesprochenen
 // - Neue Aufgabe (Log-Eintrag „Aufgabe angelegt“): gesammelt, höchstens alle paar Minuten eine Mitteilung pro Person
+// - Vorschlag wartet auf Freigabe (households/{hid}/proposals): sofort an den Admin
 // - Zwischen 21 und 8 Uhr (Zeitzone des Empfängers) wird nichts verschickt, sondern morgens nachgeholt
 //
 // Die Gerätekennungen (Tokens) und Einstellungen legt die App in users/{uid}.push ab.
@@ -65,6 +66,34 @@ exports.onTaskLog = onDocumentCreated({ document: 'households/{hid}/log/{logId}'
     id: 'l' + ev.params.logId, type: 'task', ts: Date.now(), chg: d.act === 'Aufgabe geändert',
     name: String(d.what || 'Aufgabe'), byUid: d.uid || '', byName: d.by || ''
   });
+});
+
+// Vorschlag wartet auf Freigabe (z. B. geänderte Zeit): Push an den Admin, wenn er ein eigenes Konto hat
+const PROP = {
+  de:  { t: 'Freigabe nötig', b: (b, x) => b + ' möchte etwas ändern: ' + x },
+  swb: { t: 'Freigab nedig', b: (b, x) => b + ' möcht ebbes ändra: ' + x },
+  en:  { t: 'Approval needed', b: (b, x) => b + ' wants to change something: ' + x },
+  es:  { t: 'Aprobación pendiente', b: (b, x) => b + ' quiere cambiar algo: ' + x },
+  fr:  { t: 'Validation requise', b: (b, x) => b + ' souhaite modifier quelque chose : ' + x },
+  it:  { t: 'Approvazione necessaria', b: (b, x) => b + ' vuole modificare qualcosa: ' + x },
+  pt:  { t: 'Aprovação necessária', b: (b, x) => b + ' quer alterar algo: ' + x },
+  hr:  { t: 'Potrebno odobrenje', b: (b, x) => b + ' želi nešto promijeniti: ' + x },
+  el:  { t: 'Απαιτείται έγκριση', b: (b, x) => 'Ο/Η ' + b + ' θέλει να αλλάξει κάτι: ' + x },
+  ja:  { t: '承認が必要です', b: (b, x) => b + ' さんが変更を希望しています：' + x },
+  zh:  { t: '需要批准', b: (b, x) => b + ' 想要更改：' + x }
+};
+exports.onProposal = onDocumentCreated({ document: 'households/{hid}/proposals/{propId}', secrets: SECRETS }, async (ev) => {
+  const d = ev.data && ev.data.data();
+  if (!d || d.status !== 'open') return;
+  const hid = ev.params.hid, hh = await db.collection('households').doc(hid).get();
+  const adm = hh.exists && hh.data().admin;
+  if (!adm || !adm.on || !adm.person) return;
+  const s = (d.summary || [])[0] || {};
+  await enqueue(hid, {
+    id: 'p' + ev.params.propId, type: 'prop', ts: Date.now(), to: adm.person,
+    name: String(s.what || '') + (d.time && s.detail ? ' (' + s.detail + ')' : ''), byUid: d.uid || '', byName: d.by || ''
+  });
+  await flush(hid);
 });
 
 exports.onJob = onDocumentCreated({ document: 'households/{hid}/market/{jobId}', secrets: SECRETS }, async (ev) => {
@@ -168,6 +197,13 @@ async function flush(hid) {
       // Erinnerungen an eine bestimmte Person
       items.filter(i => i.type === 'remind' && !i.sent.includes(uid)).forEach(i => {
         if (uidByPid[i.to] === uid && i.byUid !== uid) out.push({ uid, kind: 'remind', title: L.remindT, body: L.remindB(i.byName || L.someone, i.name) });
+        i.sent.push(uid);
+      });
+
+      // Vorschläge, die auf Freigabe warten: nur an den Admin
+      items.filter(i => i.type === 'prop' && !i.sent.includes(uid)).forEach(i => {
+        const X = PROP[push.lang] || PROP.de;
+        if (uidByPid[i.to] === uid && i.byUid !== uid) out.push({ uid, kind: 'prop', title: X.t, body: X.b(i.byName || L.someone, i.name) });
         i.sent.push(uid);
       });
 
